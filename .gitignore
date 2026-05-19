@@ -1,0 +1,22 @@
+# Fichier .gitignore - À la racine du projet
+
+# Fichiers sensibles
+.env
+database.sqlite
+
+# Dossiers système
+node_modules/
+logs/
+clients/
+
+# Fichiers de logs
+*.log
+security.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Éditeurs
+.vscode/
+.idea/

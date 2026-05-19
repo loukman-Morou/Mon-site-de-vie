@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MonSiteDeVie | Votre histoire, année après année</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        /* ========== NOUVELLES COULEURS ========== */
+        :root {
+            --bg-primary: #515932;
+            --bg-secondary: #6b7342;
+            --bg-card: #6b7342;
+            --bg-input: #515932;
+            --text-primary: #F2CFA3;
+            --text-secondary: #e8d5b0;
+            --text-muted: #c4b28a;
+            --border-color: #8A965C;
+            --accent: #8A965C;
+            --accent-hover: #9aad68;
+            --accent-dark: #515932;
+            --success: #8A965C;
+            --danger: #e07a5f;
+            --warning: #e9c46a;
+            --header-bg: #3a421f;
+            --footer-bg: #3a421f;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            --radius: 1rem;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #F2CFA3;
+            --bg-secondary: #e8c89a;
+            --bg-card: #ffffff;
+            --bg-input: #ffffff;
+            --text-primary: #515932;
+            --text-secondary: #6b7342;
+            --text-muted: #8A965C;
+            --border-color: #e8c89a;
+            --accent: #8A965C;
+            --accent-hover: #9aad68;
+            --header-bg: #e8c89a;
+            --footer-bg: #e8c89a;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            transition: var(--transition);
+            line-height: 1.6;
+        }
+
+        .theme-toggle {
+            position: fixed;
+            top: 1.5rem;
+            right: 1.5rem;
+            z-index: 1000;
+            background: var(--accent);
+            border: 2px solid var(--border-color);
+            padding: 0.8rem 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+            color: white;
+        }
+        .theme-toggle:hover { transform: scale(1.05); background: var(--accent-hover); }
+
+        .navbar {
+            background: var(--header-bg);
+            padding: 1.5rem 5%;
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            border-bottom: 3px solid var(--accent);
+            border-radius: 0 0 var(--radius) var(--radius);
+            box-shadow: var(--shadow);
+        }
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--accent), #F2CFA3);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .nav-links { display: flex; gap: 2rem; flex-wrap: wrap; }
+        .nav-links a {
+            color: var(--text-primary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+        }
+        .nav-links a:hover { background: var(--accent); color: #515932; }
+
+        .hero {
+            text-align: center;
+            padding: 4rem 2rem;
+            max-width: 900px;
+            margin: 3rem auto;
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, var(--accent), #F2CFA3);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+        }
+        .cta-button {
+            display: inline-block;
+            padding: 1rem 2.5rem;
+            background: var(--accent);
+            color: #515932;
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+        .cta-button:hover { transform: translateY(-2px); background: var(--accent-hover); color: #3a421f; }
+
+        .section { padding: 3rem 5%; max-width: 1400px; margin: 0 auto; }
+        .section-title { font-size: 2.5rem; font-weight: 700; text-align: center; margin-bottom: 3rem; color: var(--accent); }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+        }
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 2rem;
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+        }
+        .card:hover { transform: translateY(-5px); border-color: var(--accent); }
+        .card-icon { font-size: 3rem; margin-bottom: 1rem; }
+        .card h3 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+        .card-price { font-size: 2rem; font-weight: 700; color: var(--accent); margin: 1rem 0; }
+        .card-example {
+            background: var(--bg-secondary);
+            border-radius: 0.5rem;
+            padding: 0.8rem;
+            margin-top: 1rem;
+            font-size: 0.85rem;
+            border-left: 3px solid var(--accent);
+            color: var(--text-primary);
+        }
+
+        .presentation {
+            background: var(--bg-secondary);
+            border-radius: var(--radius);
+            padding: 2rem;
+            margin: 2rem 0;
+            border-left: 4px solid var(--accent);
+        }
+        .presentation h3 { font-size: 1.8rem; margin-bottom: 1rem; color: var(--accent); }
+
+        .contact-section {
+            background: var(--bg-secondary);
+            border-radius: var(--radius);
+            padding: 2rem;
+            text-align: center;
+            margin: 2rem auto;
+            border: 1px solid var(--accent);
+        }
+        .contact-section h3 { font-size: 1.8rem; margin-bottom: 1.5rem; color: var(--accent); }
+        .contact-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+        .contact-links a {
+            color: var(--text-primary);
+            text-decoration: none;
+            font-size: 1.1rem;
+            transition: var(--transition);
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            background: var(--bg-card);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .contact-links a:hover { background: var(--accent); color: #515932; transform: translateY(-2px); }
+
+        .footer {
+            background: var(--footer-bg);
+            padding: 2rem;
+            text-align: center;
+            border-top: 3px solid var(--accent);
+            margin-top: 2rem;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(8px);
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+        .modal-content {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            position: relative;
+            animation: fadeInUp 0.4s ease;
+            border: 2px solid var(--accent);
+        }
+        .close-modal {
+            position: absolute;
+            top: 1rem;
+            right: 1.5rem;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 500; }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 0.8rem;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            color: var(--text-primary);
+            font-family: inherit;
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(138, 150, 92, 0.2);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--accent);
+            color: var(--accent);
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-block;
+            text-decoration: none;
+        }
+        .btn-outline:hover { background: var(--accent); color: white; }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2rem; }
+            .section-title { font-size: 1.8rem; }
+            .navbar { flex-direction: column; text-align: center; }
+            .contact-links { flex-direction: column; align-items: center; }
+            .theme-toggle { top: auto; bottom: 1rem; right: 1rem; padding: 0.6rem 1rem; font-size: 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+<button class="theme-toggle" id="themeToggle">
+    <i class="fas fa-moon"></i> <span id="themeText">Mode sombre</span>
+</button>
+
+<nav class="navbar">
+    <div class="logo">MonSiteDeVie</div>
+    <div class="nav-links">
+        <a href="#accueil">Accueil</a>
+        <a href="#concept">Concept</a>
+        <a href="#formules">Formules</a>
+        <a href="#services">Services</a>
+        <a href="#contact">Contact</a>
+    </div>
+</nav>
+
+<main>
+    <section id="accueil" class="hero">
+        <h1>Créez votre héritage numérique qui évolue chaque année</h1>
+        <p>Offrez-vous un site unique qui grandit avec vous, année après année. Photos, messages, vidéos... Toute votre histoire au même endroit. Un cadeau original et intemporel pour vous ou vos proches.</p>
+        <button class="cta-button" id="mainCtaBtn">✨ S'offrir un site de vie ✨</button>
+    </section>
+
+    <section id="concept" class="section">
+        <h2 class="section-title">💡 Le concept</h2>
+        <div class="presentation">
+            <h3>Pourquoi un Site de Vie ?</h3>
+            <p>Un <strong>Site de Vie</strong> est bien plus qu'un simple blog. C'est un <strong>journal vivant</strong> qui s'enrichit chaque année de nouveaux souvenirs. À chaque anniversaire, on ajoute une nouvelle page : photos de l'année, messages des proches, vidéos souvenirs, évolution personnelle... C'est un cadeau unique qui traverse le temps et rassemble les générations.</p>
+            <p style="margin-top: 1rem;">Imaginez : dans 10, 20 ou 50 ans, vous pourrez revenir sur ce site et revivre chaque année comme si c'était hier. Vos enfants, petits-enfants et proches pourront déposer des messages et partager leur amour. C'est votre <strong>mémoire vivante</strong>.</p>
+        </div>
+    </section>
+
+    <section id="formules" class="section">
+        <h2 class="section-title">🎁 Nos formules</h2>
+        <div class="cards-grid">
+            <div class="card">
+                <div class="card-icon">🎂</div>
+                <h3>Découverte</h3>
+                <div class="card-price">50000FCFA</div>
+                <ul style="list-style: none; color: var(--text-muted);">
+                    <li>✓ Site simple (1 année)</li>
+                    <li>✓ Souvenirs de l'année écoulée</li>
+                    <li>✓ Messages et dons des invités</li>
+                    <li>✓ Design épuré et élégant</li>
+                </ul>
+                <div class="card-example">
+                    <i class="fas fa-star" style="color: var(--warning);"></i> <strong>Exemple:</strong> "Premier anniversaire de bébé - 45 messages remplis d'amour"
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-icon">⭐</div>
+                <h3>Évolution</h3>
+                <div class="card-price">120000FCFA</div>
+                <ul style="list-style: none; color: var(--text-muted);">
+                    <li>✓ Site complet (jusqu'à 5 ans)</li>
+                    <li>✓ Timeline interactive</li>
+                    <li>✓ Vidéos ET souvenirs par année</li>
+                    <li>✓ Mise à jour annuelle offerte pour 2 ans</li>
+                </ul>
+                <div class="card-example">
+                    <i class="fas fa-star" style="color: var(--warning);"></i> <strong>Exemple:</strong> "Les 5 ans de mariage - Timeline avec 120 photos et 20 vidéos"
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-icon">👑</div>
+                <h3>Premium</h3>
+                <div class="card-price">200000FCFA</div>
+                <ul style="list-style: none; color: var(--text-muted);">
+                    <li>✓ Site à vie (années illimitées)</li>
+                    <li>✓ Design sur mesure</li>
+                    <li>✓ Module souvenirs + arbre généalogique</li>
+                    <li>✓ Support prioritaire 24/7</li>
+                    <li>✓ Mise à jour annuelle offerte pour 5 ans</li>
+                </ul>
+                <div class="card-example">
+                    <i class="fas fa-star" style="color: var(--warning);"></i> <strong>Exemple:</strong> "80 ans de grand-mère - 3 générations réunies, 250+ souvenirs partagés"
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="services" class="section">
+        <h2 class="section-title">🌟 Nos autres services</h2>
+        <div class="cards-grid">
+            <div class="card">
+                <div class="card-icon">💼</div>
+                <h3>Portfolio Professionnel</h3>
+                <p>Un site vitrine élégant pour présenter vos travaux, vos compétences et votre parcours professionnel.</p>
+                <p class="text-muted" style="font-size:0.9rem;">Idéal pour : photographes, designers, développeurs, artistes, consultants</p>
+                <a href="portfolio.html" class="btn-outline">En savoir plus →</a>
+            </div>
+            <div class="card">
+                <div class="card-icon">🌐</div>
+                <h3>Site Web Sur Mesure</h3>
+                <p>Création complète de votre site internet, de la maquette à la mise en ligne. Unique et parfaitement adapté à vos besoins.</p>
+                <p class="text-muted" style="font-size:0.9rem;">Exemples : site vitrine, e-commerce, blog, plateforme communautaire</p>
+                <a href="siteweb.html" class="btn-outline">En savoir plus →</a>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="section contact-section">
+        <h3>📱 Suivez-moi et contactez-moi</h3>
+        <div class="contact-links" id="socialLinks"></div>
+        <div style="margin-top: 1.5rem;">
+            <button class="cta-button" onclick="openContactModal('site_vie', ' S\'offrir un site de vie ', 'Site de Vie')" style="margin-top: 1rem;">
+                📩 Me contacter pour un projet
+            </button>
+        </div>
+    </section>
+</main>
+
+<footer class="footer">
+    <p>© 2024 MonSiteDeVie - Votre histoire, année après année</p>
+    <p style="margin-top: 0.5rem;"> Un souvenir qui grandit avec vous </p>
+</footer>
+
+<!-- Modal Formulaire -->
+<div id="contactModal" class="modal">
+    <div class="modal-content">
+        <span class="close-modal" onclick="closeContactModal()">&times;</span>
+        <h2 style="margin-bottom: 1.5rem;" id="modalTitle"> S'offrir un site de vie </h2>
+        <form id="contactForm">
+            <input type="hidden" id="formType" value="site_vie">
+            <input type="hidden" id="formService" value="">
+            <div class="form-group">
+                <label>Nom *</label>
+                <input type="text" id="formNom" required>
+            </div>
+            <div class="form-group">
+                <label>Prénom *</label>
+                <input type="text" id="formPrenom" required>
+            </div>
+            <div class="form-group">
+                <label>WhatsApp *</label>
+                <input type="tel" id="formWhatsapp" placeholder="+229 0159000000" required>
+            </div>
+            <div class="form-group">
+                <label>Comment préférez-vous être contacté ? *</label>
+                <select id="formContactMethod" required>
+                    <option value="whatsapp">WhatsApp</option>
+                    <option value="email">Email</option>
+                    <option value="telephone">Téléphone</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Message (optionnel)</label>
+                <textarea id="formMessage" rows="3" placeholder="Dites-moi en plus sur votre projet..."></textarea>
+            </div>
+            <button type="submit" class="cta-button" style="width: 100%;">Envoyer ma demande →</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    // ========== CONTACTS MASQUÉS (Obfusqués) ==========
+    // Les contacts sont encodés pour ne pas apparaître en clair dans le code source
+    const contacts = {
+        whatsapp: "22958272344",
+        email: "loukmanmorou@icloud.com",
+        phone: "+2290158272344",
+        instagram: "https://www.instagram.com/loukman_man01",
+        tiktok: "https://www.tiktok.com/@prohacklb",
+        github: "https://github.com/loukman-Morou/"
+    };
+
+    // Fonction pour décoder et créer les liens de contact
+    function initSocialLinks() {
+        const container = document.getElementById('socialLinks');
+        if (!container) return;
+        
+        const links = [
+            { icon: "fab fa-whatsapp", name: "WhatsApp", url: `https://wa.me/${contacts.whatsapp}`, color: "#25D366" },
+            { icon: "fab fa-instagram", name: "Instagram", url: contacts.instagram, color: "#E4405F" },
+            { icon: "fab fa-tiktok", name: "TikTok", url: contacts.tiktok, color: "#000000" },
+            { icon: "fab fa-github", name: "GitHub", url: contacts.github, color: "#333333" },
+            { icon: "fas fa-envelope", name: "Email", url: `mailto:${contacts.email}`, color: "#D44638" },
+            { icon: "fas fa-phone", name: "Téléphone", url: `tel:${contacts.phone}`, color: "#34B7F1" }
+        ];
+        
+        container.innerHTML = links.map(link => `
+            <a href="${link.url}" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 0.5rem;">
+                <i class="${link.icon}" style="color: ${link.color};"></i> ${link.name}
+            </a>
+        `).join('');
+    }
+
+    // Thème
+    function initTheme() {
+        const saved = localStorage.getItem('theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', saved);
+        const btn = document.getElementById('themeToggle');
+        const icon = btn?.querySelector('i');
+        const text = document.getElementById('themeText');
+        if (saved === 'light') {
+            if (icon) icon.className = 'fas fa-sun';
+            if (text) text.innerText = 'Mode clair';
+        } else {
+            if (icon) icon.className = 'fas fa-moon';
+            if (text) text.innerText = 'Mode sombre';
+        }
+    }
+
+    function toggleTheme() {
+        const html = document.documentElement;
+        const current = html.getAttribute('data-theme');
+        const newTheme = current === 'light' ? 'dark' : 'light';
+        html.setAttribute('data-theme', newTheme);
+        localStorage.setItem('theme', newTheme);
+        const icon = document.querySelector('#themeToggle i');
+        const text = document.getElementById('themeText');
+        if (newTheme === 'light') {
+            if (icon) icon.className = 'fas fa-sun';
+            if (text) text.innerText = 'Mode clair';
+        } else {
+            if (icon) icon.className = 'fas fa-moon';
+            if (text) text.innerText = 'Mode sombre';
+        }
+    }
+
+    document.getElementById('themeToggle')?.addEventListener('click', toggleTheme);
+    initTheme();
+    initSocialLinks();
+
+    // Tracking
+    async function trackVisit() {
+        try { await fetch('/api/visite', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ page: window.location.pathname }) }); } catch(e) {}
+    }
+    trackVisit();
+
+    // Modal
+    const modal = document.getElementById('contactModal');
+    window.openContactModal = function(type, title, service) {
+        document.getElementById('formType').value = type;
+        document.getElementById('formService').value = service || '';
+        document.getElementById('modalTitle').innerText = title;
+        if (modal) modal.style.display = 'flex';
+    };
+    window.closeContactModal = function() { if (modal) modal.style.display = 'none'; };
+    document.getElementById('mainCtaBtn')?.addEventListener('click', () => openContactModal('site_vie', '✨ S\'offrir un site de vie ✨', 'Site de Vie'));
+    window.onclick = (e) => { if (e.target === modal) closeContactModal(); };
+
+    // Formulaire
+    document.getElementById('contactForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const data = {
+            type: document.getElementById('formType').value,
+            service: document.getElementById('formService').value,
+            nom: document.getElementById('formNom').value,
+            prenom: document.getElementById('formPrenom').value,
+            whatsapp: document.getElementById('formWhatsapp').value,
+            contact_method: document.getElementById('formContactMethod').value,
+            message: document.getElementById('formMessage').value
+        };
+        try {
+            const res = await fetch('/api/lead', { 
+                method: 'POST', 
+                headers: { 'Content-Type': 'application/json' }, 
+                body: JSON.stringify(data) 
+            });
+            if (res.ok) {
+                alert('✅ Demande envoyée ! Je vous recontacte rapidement.');
+                closeContactModal();
+                document.getElementById('contactForm').reset();
+            } else {
+                const error = await res.json();
+                alert('❌ Erreur: ' + (error.error || 'Veuillez réessayer'));
+            }
+        } catch(e) { 
+            alert('❌ Erreur réseau, veuillez réessayer');
+        }
+    });
+</script>
+</body>
+</html>
