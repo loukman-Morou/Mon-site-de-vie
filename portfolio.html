@@ -6,220 +6,56 @@
     <title>Portfolio Professionnel - MonSiteDeVie</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-
-        :root {
-            --bg-primary: #1a2a1a;
-            --bg-secondary: #2a3a2a;
-            --bg-card: #2a3a2a;
-            --bg-input: #1a2a1a;
-            --text-primary: #f5f0e1;
-            --text-secondary: #d4c9b3;
-            --text-muted: #b8ab8a;
-            --border-color: #4a6c4a;
-            --accent: #8FBC8F;
-            --accent-hover: #a8c9a8;
-            --accent-dark: #4A7C4A;
-            --header-bg: #0f1a0f;
-            --footer-bg: #0f1a0f;
-            --shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-            --radius: 1rem;
-            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        [data-theme="light"] {
-            --bg-primary: #f5f0e1;
-            --bg-secondary: #e8e0cd;
-            --bg-card: #ffffff;
-            --bg-input: #ffffff;
-            --text-primary: #2a3a2a;
-            --text-secondary: #4a5c4a;
-            --text-muted: #6b7c6b;
-            --border-color: #d4c9b3;
-            --accent: #4A7C4A;
-            --accent-hover: #6a9c6a;
-            --header-bg: #e8e0cd;
-            --footer-bg: #e8e0cd;
-            --shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
-        }
-
-        body {
-            font-family: 'Inter', sans-serif;
-            background: var(--bg-primary);
-            color: var(--text-primary);
-            transition: var(--transition);
-            line-height: 1.6;
-        }
-
-        .theme-toggle {
-            position: fixed;
-            top: 1.5rem;
-            right: 1.5rem;
-            z-index: 1000;
-            background: var(--accent);
-            border: 2px solid var(--border-color);
-            padding: 0.8rem 1.2rem;
-            border-radius: 50px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            font-weight: 600;
-            color: white;
-        }
-        .theme-toggle:hover { transform: scale(1.05); background: var(--accent-hover); }
-
-        .navbar {
-            background: var(--header-bg);
-            padding: 1.5rem 5%;
-            max-width: 1400px;
-            margin: 0 auto;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 1rem;
-            border-bottom: 3px solid var(--accent);
-            border-radius: 0 0 var(--radius) var(--radius);
-        }
-        .logo {
-            font-size: 1.8rem;
-            font-weight: 800;
-            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
-        }
-        .nav-links { display: flex; gap: 2rem; flex-wrap: wrap; }
-        .nav-links a {
-            color: var(--text-primary);
-            text-decoration: none;
-            font-weight: 500;
-            padding: 0.5rem 1rem;
-            border-radius: 50px;
-        }
-        .nav-links a:hover { background: var(--accent); color: white; }
-
-        .hero {
-            text-align: center;
-            padding: 3rem 2rem;
-            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
-            margin-bottom: 2rem;
-        }
-        .hero h1 { font-size: 2.5rem; margin-bottom: 1rem; color: white; }
-        .hero p { font-size: 1.1rem; color: rgba(255,255,255,0.9); }
-
-        .section { padding: 3rem 5%; max-width: 1200px; margin: 0 auto; }
-        .section-title { font-size: 2rem; font-weight: 700; margin-bottom: 2rem; text-align: center; color: var(--accent); }
-
-        .cards-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 2rem;
-            margin-bottom: 2rem;
-        }
-        .card {
-            background: var(--bg-card);
-            border-radius: var(--radius);
-            padding: 1.5rem;
-            border: 1px solid var(--border-color);
-            transition: var(--transition);
-        }
-        .card:hover { transform: translateY(-5px); border-color: var(--accent); }
-        .price { font-size: 2rem; font-weight: 700; color: var(--accent); margin: 1rem 0; }
-
-        .btn-primary {
-            display: inline-block;
-            padding: 0.8rem 2rem;
-            background: var(--accent);
-            color: white;
-            border: none;
-            border-radius: 50px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: var(--transition);
-        }
-        .btn-primary:hover { transform: translateY(-2px); background: var(--accent-hover); }
-
-        .btn-back {
-            display: inline-block;
-            margin: 2rem;
-            padding: 0.8rem 2rem;
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            color: var(--text-primary);
-            text-decoration: none;
-            border-radius: 50px;
-        }
-        .btn-back:hover { background: var(--accent); color: white; }
-
-        .footer {
-            background: var(--footer-bg);
-            padding: 2rem;
-            text-align: center;
-            border-top: 3px solid var(--accent);
-            margin-top: 2rem;
-        }
-
-        .modal {
+        /* Styles supplémentaires pour le formulaire dynamique */
+        .dynamic-field {
             display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.8);
-            backdrop-filter: blur(8px);
-            justify-content: center;
-            align-items: center;
-            z-index: 2000;
+            margin-top: 0.5rem;
+            animation: fadeInUp 0.3s ease;
         }
-        .modal-content {
-            background: var(--bg-card);
-            border-radius: var(--radius);
-            padding: 2rem;
-            max-width: 500px;
-            width: 90%;
-            position: relative;
-            border: 2px solid var(--accent);
+        .dynamic-field.show {
+            display: block;
         }
-        .close-modal {
-            position: absolute;
-            top: 1rem;
-            right: 1.5rem;
-            font-size: 1.5rem;
-            cursor: pointer;
-        }
-        .form-group { margin-bottom: 1rem; }
-        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 500; }
-        .form-group input, .form-group select, .form-group textarea {
-            width: 100%;
+        .formule-info {
+            background: var(--glass-bg-light);
+            border-radius: var(--radius-md);
             padding: 0.8rem;
-            background: var(--bg-input);
-            border: 1px solid var(--border-color);
-            border-radius: 0.5rem;
+            margin-top: 0.5rem;
+            font-size: 0.8rem;
+            border-left: 3px solid var(--color-accent);
+            display: none;
+        }
+        .formule-info.show {
+            display: block;
+            animation: fadeInUp 0.3s ease;
+        }
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            margin: 2rem auto;
+            padding: 0.8rem 1.8rem;
+            background: var(--glass-bg);
+            backdrop-filter: blur(var(--blur-amount));
+            border: 1px solid var(--glass-border);
+            border-radius: 50px;
             color: var(--text-primary);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: var(--transition);
+            cursor: pointer;
+            width: fit-content;
         }
-        .presentation {
-            background: var(--bg-secondary);
-            padding: 1.5rem;
-            border-radius: 1rem;
-            margin-bottom: 2rem;
-            border-left: 4px solid var(--accent);
-        }
-
-        @media (max-width: 768px) {
-            .navbar { flex-direction: column; text-align: center; }
-            .theme-toggle { top: auto; bottom: 1rem; right: 1rem; padding: 0.6rem 1rem; font-size: 0.8rem; }
+        .btn-back:hover {
+            background: var(--gradient-accent);
+            color: #2C3E50;
+            transform: translateX(-5px);
         }
     </style>
 </head>
 <body>
-
-<button class="theme-toggle" id="themeToggle">
-    <i class="fas fa-moon"></i> <span id="themeText">Mode sombre</span>
-</button>
 
 <nav class="navbar">
     <div class="logo">✨ MonSiteDeVie</div>
@@ -246,7 +82,7 @@
         <div class="card">
             <h3>Portfolio Essentiel</h3>
             <div class="price">249€</div>
-            <ul style="list-style: none; margin: 1rem 0;">
+            <ul style="list-style: none; margin: 1rem 0; color: var(--text-muted);">
                 <li>✓ 5 projets maximum</li>
                 <li>✓ Galerie d'images</li>
                 <li>✓ Page contact</li>
@@ -256,7 +92,7 @@
         <div class="card">
             <h3>Portfolio Pro</h3>
             <div class="price">399€</div>
-            <ul style="list-style: none; margin: 1rem 0;">
+            <ul style="list-style: none; margin: 1rem 0; color: var(--text-muted);">
                 <li>✓ Projets illimités</li>
                 <li>✓ Filtres par catégorie</li>
                 <li>✓ Blog intégré</li>
@@ -266,7 +102,7 @@
         <div class="card">
             <h3>Portfolio Premium</h3>
             <div class="price">599€</div>
-            <ul style="list-style: none; margin: 1rem 0;">
+            <ul style="list-style: none; margin: 1rem 0; color: var(--text-muted);">
                 <li>✓ Design sur mesure</li>
                 <li>✓ Animations personnalisées</li>
                 <li>✓ Intégration vidéo</li>
@@ -280,7 +116,9 @@
     </div>
 
     <div style="text-align: center;">
-        <a href="index.html" class="btn-back">← Retour à l'accueil</a>
+        <a href="index.html" class="btn-back">
+            <i class="fas fa-arrow-left"></i> Retour à l'accueil
+        </a>
     </div>
 </div>
 
@@ -288,31 +126,120 @@
     <p>© 2024 MonSiteDeVie - Votre histoire, année après année</p>
 </footer>
 
+<!-- Modal Formulaire -->
 <div id="contactModal" class="modal">
     <div class="modal-content">
         <span class="close-modal" onclick="closeContactModal()">&times;</span>
         <h2 id="modalTitle">🎨 M'offrir un portfolio</h2>
         <form id="contactForm">
             <input type="hidden" id="formType" value="portfolio">
-            <div class="form-group"><label>Nom *</label><input type="text" id="formNom" required></div>
-            <div class="form-group"><label>Prénom *</label><input type="text" id="formPrenom" required></div>
-            <div class="form-group"><label>WhatsApp *</label><input type="tel" id="formWhatsapp" required></div>
-            <div class="form-group"><label>Contact préféré *</label><select id="formContactMethod"><option value="whatsapp">WhatsApp</option><option value="email">Email</option><option value="telephone">Téléphone</option></select></div>
-            <div class="form-group"><label>Message</label><textarea id="formMessage" rows="3"></textarea></div>
-            <button type="submit" class="btn-primary" style="width:100%;">Envoyer ma demande →</button>
+            <input type="hidden" id="formService" value="Portfolio Professionnel">
+            
+            <div class="form-group">
+                <label>Nom *</label>
+                <input type="text" id="formNom" required>
+            </div>
+            <div class="form-group">
+                <label>Prénom *</label>
+                <input type="text" id="formPrenom" required>
+            </div>
+            <div class="form-group">
+                <label>Formule choisie *</label>
+                <select id="formFormule" required>
+                    <option value="essentiel">📁 Portfolio Essentiel - 249€</option>
+                    <option value="pro">⭐ Portfolio Pro - 399€</option>
+                    <option value="premium">👑 Portfolio Premium - 599€</option>
+                </select>
+                <div id="formuleInfo" class="formule-info"></div>
+            </div>
+            <div class="form-group">
+                <label>Comment préférez-vous être contacté ? *</label>
+                <select id="formContactMethod" required>
+                    <option value="whatsapp">📱 WhatsApp</option>
+                    <option value="email">✉️ Email</option>
+                    <option value="telephone">📞 Téléphone</option>
+                    <option value="instagram">📸 Instagram</option>
+                    <option value="tiktok">🎵 TikTok</option>
+                    <option value="github">💻 GitHub</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <div id="dynamicContactField" class="dynamic-field">
+                    <label id="dynamicLabel" for="formContactValue">Votre numéro WhatsApp *</label>
+                    <input type="text" id="formContactValue" placeholder="ex: 229XXXXXXXX">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Message (optionnel)</label>
+                <textarea id="formMessage" rows="3" placeholder="Dites-moi en plus sur votre projet de portfolio..."></textarea>
+            </div>
+            <button type="submit" class="btn-primary" style="width: 100%;">Envoyer ma demande →</button>
         </form>
     </div>
 </div>
 
+<!-- Bouton theme flottant -->
+<button class="theme-toggle" id="themeToggle">
+    <i class="fas fa-moon"></i> <span id="themeText">Mode sombre</span>
+</button>
+
 <script>
+    // ========== FORMULAIRE DYNAMIQUE PORTFOLIO ==========
+    const formuleInfosPortfolio = {
+        essentiel: "📁 Portfolio Essentiel : 5 projets, galerie d'images, page contact, design responsive.",
+        pro: "⭐ Portfolio Pro : Projets illimités, filtres par catégorie, blog intégré, SEO optimisé.",
+        premium: "👑 Portfolio Premium : Design sur mesure, animations personnalisées, intégration vidéo, hébergement 1 an offert."
+    };
+
+    const contactFields = {
+        whatsapp: { label: "Votre numéro WhatsApp *", placeholder: "ex: 229XXXXXXXX", type: "tel" },
+        email: { label: "Votre adresse email *", placeholder: "ex: nom@exemple.com", type: "email" },
+        telephone: { label: "Votre numéro de téléphone *", placeholder: "ex: +229 XX XX XX XX", type: "tel" },
+        instagram: { label: "Votre pseudo Instagram *", placeholder: "ex: @votre_pseudo", type: "text" },
+        tiktok: { label: "Votre pseudo TikTok *", placeholder: "ex: @votre_pseudo", type: "text" },
+        github: { label: "Votre pseudo GitHub *", placeholder: "ex: votre-pseudo", type: "text" }
+    };
+
+    function updateFormuleInfo() {
+        const formule = document.getElementById('formFormule').value;
+        const infoDiv = document.getElementById('formuleInfo');
+        infoDiv.innerHTML = formuleInfosPortfolio[formule];
+        infoDiv.classList.add('show');
+    }
+
+    function updateContactField() {
+        const method = document.getElementById('formContactMethod').value;
+        const fieldConfig = contactFields[method];
+        const dynamicDiv = document.getElementById('dynamicContactField');
+        const label = document.getElementById('dynamicLabel');
+        const input = document.getElementById('formContactValue');
+        
+        if (fieldConfig) {
+            label.textContent = fieldConfig.label;
+            input.type = fieldConfig.type;
+            input.placeholder = fieldConfig.placeholder;
+            dynamicDiv.classList.add('show');
+        } else {
+            dynamicDiv.classList.remove('show');
+        }
+    }
+
+    // ========== THÈME ==========
     function initTheme() {
         const saved = localStorage.getItem('theme') || 'dark';
         document.documentElement.setAttribute('data-theme', saved);
-        const icon = document.querySelector('#themeToggle i');
+        const btn = document.getElementById('themeToggle');
+        const icon = btn?.querySelector('i');
         const text = document.getElementById('themeText');
-        if (saved === 'light') { if (icon) icon.className = 'fas fa-sun'; if (text) text.innerText = 'Mode clair'; }
-        else { if (icon) icon.className = 'fas fa-moon'; if (text) text.innerText = 'Mode sombre'; }
+        if (saved === 'light') {
+            if (icon) icon.className = 'fas fa-sun';
+            if (text) text.innerText = 'Mode clair';
+        } else {
+            if (icon) icon.className = 'fas fa-moon';
+            if (text) text.innerText = 'Mode sombre';
+        }
     }
+
     function toggleTheme() {
         const html = document.documentElement;
         const current = html.getAttribute('data-theme');
@@ -321,35 +248,74 @@
         localStorage.setItem('theme', newTheme);
         const icon = document.querySelector('#themeToggle i');
         const text = document.getElementById('themeText');
-        if (newTheme === 'light') { if (icon) icon.className = 'fas fa-sun'; if (text) text.innerText = 'Mode clair'; }
-        else { if (icon) icon.className = 'fas fa-moon'; if (text) text.innerText = 'Mode sombre'; }
+        if (newTheme === 'light') {
+            if (icon) icon.className = 'fas fa-sun';
+            if (text) text.innerText = 'Mode clair';
+        } else {
+            if (icon) icon.className = 'fas fa-moon';
+            if (text) text.innerText = 'Mode sombre';
+        }
     }
+
     document.getElementById('themeToggle')?.addEventListener('click', toggleTheme);
     initTheme();
 
+    // Initialisation du formulaire
+    document.getElementById('formFormule')?.addEventListener('change', updateFormuleInfo);
+    document.getElementById('formContactMethod')?.addEventListener('change', updateContactField);
+    updateFormuleInfo();
+    updateContactField();
+
+    // Modal
     const modal = document.getElementById('contactModal');
     window.openContactModal = function(type, title) {
         document.getElementById('formType').value = type;
         document.getElementById('modalTitle').innerText = title;
         if (modal) modal.style.display = 'flex';
+        updateFormuleInfo();
+        updateContactField();
     };
     window.closeContactModal = function() { if (modal) modal.style.display = 'none'; };
 
+    // Formulaire
     document.getElementById('contactForm')?.addEventListener('submit', async (e) => {
         e.preventDefault();
+        
+        const contactValue = document.getElementById('formContactValue').value.trim();
+        if (!contactValue) {
+            alert('❌ Veuillez remplir le champ de contact');
+            return;
+        }
+        
         const data = {
             type: document.getElementById('formType').value,
+            service: document.getElementById('formService').value,
             nom: document.getElementById('formNom').value,
             prenom: document.getElementById('formPrenom').value,
-            whatsapp: document.getElementById('formWhatsapp').value,
+            formule: document.getElementById('formFormule').value,
             contact_method: document.getElementById('formContactMethod').value,
+            contact_value: contactValue,
             message: document.getElementById('formMessage').value
         };
         try {
-            const res = await fetch('/api/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
-            if (res.ok) { alert('✅ Demande envoyée !'); closeContactModal(); document.getElementById('contactForm').reset(); }
-            else alert('❌ Erreur');
-        } catch(e) { alert('❌ Erreur réseau'); }
+            const res = await fetch('/api/lead', { 
+                method: 'POST', 
+                headers: { 'Content-Type': 'application/json' }, 
+                body: JSON.stringify(data) 
+            });
+            if (res.ok) {
+                alert('✅ Demande envoyée ! Je vous recontacte rapidement.');
+                closeContactModal();
+                document.getElementById('contactForm').reset();
+                document.getElementById('formContactValue').value = '';
+                updateContactField();
+            } else {
+                const error = await res.json();
+                alert('❌ Erreur: ' + (error.error || 'Veuillez réessayer'));
+            }
+        } catch(e) { 
+            alert('❌ Erreur réseau, veuillez réessayer');
+        }
     });
 </script>
 </body>

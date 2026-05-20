@@ -6,6 +6,7 @@ const rateLimit = require('express-rate-limit');
 const { body, validationResult } = require('express-validator');
 const jwt = require('jsonwebtoken');
 const cors = require('cors');
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 require('dotenv').config();
@@ -15,7 +16,33 @@ const PORT = process.env.PORT || 3000;
 const JWT_SECRET = process.env.JWT_SECRET || 'fallback_secret_change_me';
 const SALT_ROUNDS = 12;
 
-// ========== LOGGING DE SÉCURITÉ ==========
+// Clé de chiffrement pour les données sensibles (stockée en variable d'environnement)
+const ENCRYPTION_KEY = process.env.ENCRYPTION_KEY || crypto.randomBytes(32).toString('hex');
+const algorithm = 'aes-256-cbc';
+
+// Fonction de chiffrement
+function encrypt(text) {
+    if (!text) return null;
+    const iv = crypto.randomBytes(16);
+    const cipher = crypto.createCipheriv(algorithm, Buffer.from(ENCRYPTION_KEY, 'hex'), iv);
+    let encrypted = cipher.update(text, 'utf8', 'hex');
+    encrypted += cipher.final('hex');
+    return iv.toString('hex') + ':' + encrypted;
+}
+
+// Fonction de déchiffrement (pour l'affichage admin)
+function decrypt(text) {
+    if (!text) return null;
+    const parts = text.split(':');
+    const iv = Buffer.from(parts[0], 'hex');
+    const encryptedText = parts[1];
+    const decipher = crypto.createDecipheriv(algorithm, Buffer.from(ENCRYPTION_KEY, 'hex'), iv);
+    let decrypted = decipher.update(encryptedText, 'hex', 'utf8');
+    decrypted += decipher.final('utf8');
+    return decrypted;
+}
+
+// ========== LOGGING ==========
 const logFile = path.join(__dirname, 'logs', 'security.log');
 if (!fs.existsSync(path.join(__dirname, 'logs'))) {
     fs.mkdirSync(path.join(__dirname, 'logs'));
@@ -28,7 +55,7 @@ function securityLog(action, details, ip = 'unknown') {
     console.log(`🔒 ${logEntry.trim()}`);
 }
 
-// ========== MIDDLEWARES SÉCURISÉS ==========
+// ========== MIDDLEWARES ==========
 app.use(helmet({
     contentSecurityPolicy: {
         directives: {
@@ -60,7 +87,7 @@ app.use(express.static('.'));
 const limiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     max: 100,
-    message: 'Trop de requêtes, veuillez réessayer plus tard.',
+    message: 'Trop de requêtes',
     standardHeaders: true,
     legacyHeaders: false,
     keyGenerator: (req) => req.ip
@@ -70,16 +97,17 @@ app.use('/api/', limiter);
 const loginLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     max: 5,
-    message: 'Trop de tentatives de connexion, attendez 15 minutes.',
+    message: 'Trop de tentatives de connexion',
     skipSuccessfulRequests: true
 });
 
 // ========== VALIDATION ==========
 const validateLead = [
-    body('nom').trim().isLength({ min: 2, max: 50 }).escape().matches(/^[a-zA-ZÀ-ÿ\s\-']+$/),
-    body('prenom').trim().isLength({ min: 2, max: 50 }).escape().matches(/^[a-zA-ZÀ-ÿ\s\-']+$/),
-    body('whatsapp').trim().matches(/^[0-9+\s-]{8,20}$/),
-    body('contact_method').isIn(['whatsapp', 'email', 'telephone']),
+    body('nom').trim().isLength({ min: 2, max: 50 }).escape(),
+    body('prenom').trim().isLength({ min: 2, max: 50 }).escape(),
+    body('formule').optional().isString(),
+    body('contact_method').isIn(['whatsapp', 'email', 'telephone', 'instagram', 'tiktok', 'github']),
+    body('contact_value').trim().isLength({ min: 1, max: 100 }).escape(),
     body('message').optional().trim().isLength({ max: 500 }).escape(),
     (req, res, next) => {
         const errors = validationResult(req);
@@ -92,7 +120,7 @@ const validateLead = [
 ];
 
 const validateClient = [
-    body('prenom').trim().isLength({ min: 2, max: 50 }).escape().matches(/^[a-zA-ZÀ-ÿ\s\-']+$/),
+    body('prenom').trim().isLength({ min: 2, max: 50 }).escape(),
     body('email').isEmail().normalizeEmail(),
     body('telephone').optional().matches(/^[0-9+\s-]{8,20}$/),
     body('formule').isIn(['decouverte', 'evolution', 'premium']),
@@ -140,8 +168,9 @@ db.serialize(() => {
         service VARCHAR(100),
         nom VARCHAR(100),
         prenom VARCHAR(100),
-        whatsapp VARCHAR(50),
+        formule VARCHAR(50),
         contact_method VARCHAR(50),
+        contact_value TEXT,
         message TEXT,
         date DATE DEFAULT CURRENT_DATE,
         traite BOOLEAN DEFAULT 0,
@@ -216,26 +245,34 @@ app.post('/api/visite', (req, res) => {
     );
 });
 
+// Enregistrer lead avec chiffrement
 app.post('/api/lead', validateLead, (req, res) => {
-    const { type, service, nom, prenom, whatsapp, contact_method, message } = req.body;
+    const { type, service, nom, prenom, formule, contact_method, contact_value, message } = req.body;
     const ip = req.ip || req.connection.remoteAddress;
     
+    // Chiffrer les données sensibles
+    const encryptedNom = encrypt(nom);
+    const encryptedPrenom = encrypt(prenom);
+    const encryptedContactValue = encrypt(contact_value);
+    const encryptedMessage = message ? encrypt(message) : null;
+    
     db.run(
-        `INSERT INTO leads (type, service, nom, prenom, whatsapp, contact_method, message, ip) 
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-        [type || 'site_vie', service || null, nom, prenom, whatsapp, contact_method, message || '', ip],
+        `INSERT INTO leads (type, service, nom, prenom, formule, contact_method, contact_value, message, ip) 
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [type || 'site_vie', service || null, encryptedNom, encryptedPrenom, formule, contact_method, encryptedContactValue, encryptedMessage, ip],
         (err) => {
             if (err) {
                 securityLog('LEAD_ERROR', err.message, ip);
                 res.status(500).json({ error: 'Erreur interne' });
             } else {
-                securityLog('LEAD_CREATED', { nom, prenom, type, service }, ip);
+                securityLog('LEAD_CREATED', { formule, contact_method }, ip);
                 res.json({ success: true });
             }
         }
     );
 });
 
+// Login admin
 app.post('/api/admin/login', loginLimiter, (req, res) => {
     const { username, password } = req.body;
     const ip = req.ip || req.connection.remoteAddress;
@@ -264,6 +301,7 @@ app.post('/api/admin/login', loginLimiter, (req, res) => {
     });
 });
 
+// Récupérer stats avec compteur leads non traités
 app.get('/api/admin/stats', authenticateAdmin, (req, res) => {
     const today = new Date().toISOString().split('T')[0];
     const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
@@ -277,11 +315,13 @@ app.get('/api/admin/stats', authenticateAdmin, (req, res) => {
                     db.get('SELECT COUNT(*) as total FROM visites WHERE date(date_visite) >= ?', [yearAgo], (err, yearV) => {
                         db.get('SELECT COUNT(*) as total FROM leads WHERE date(date) = ?', [today], (err, todayL) => {
                             db.get('SELECT COUNT(*) as total FROM leads', [], (err, totalL) => {
-                                db.get('SELECT COUNT(*) as total FROM clients WHERE statut = "actif"', [], (err, actifs) => {
-                                    res.json({
-                                        visits: { total: total?.total || 0, today: todayV?.total || 0, week: weekV?.total || 0, month: monthV?.total || 0, year: yearV?.total || 0 },
-                                        leads: { today: todayL?.total || 0, total: totalL?.total || 0 },
-                                        clientsActifs: actifs?.total || 0
+                                db.get('SELECT COUNT(*) as total FROM leads WHERE traite = 0', [], (err, nonTraites) => {
+                                    db.get('SELECT COUNT(*) as total FROM clients WHERE statut = "actif"', [], (err, actifs) => {
+                                        res.json({
+                                            visits: { total: total?.total || 0, today: todayV?.total || 0, week: weekV?.total || 0, month: monthV?.total || 0, year: yearV?.total || 0 },
+                                            leads: { today: todayL?.total || 0, total: totalL?.total || 0, nonTraites: nonTraites?.total || 0 },
+                                            clientsActifs: actifs?.total || 0
+                                        });
                                     });
                                 });
                             });
@@ -293,12 +333,32 @@ app.get('/api/admin/stats', authenticateAdmin, (req, res) => {
     });
 });
 
+// Récupérer leads (déchiffrés pour l'admin)
+app.get('/api/admin/leads', authenticateAdmin, (req, res) => {
+    db.all('SELECT * FROM leads ORDER BY date DESC', [], (err, leads) => {
+        if (err) {
+            res.json([]);
+        } else {
+            const decryptedLeads = leads.map(lead => ({
+                ...lead,
+                nom: decrypt(lead.nom),
+                prenom: decrypt(lead.prenom),
+                contact_value: decrypt(lead.contact_value),
+                message: lead.message ? decrypt(lead.message) : null
+            }));
+            res.json(decryptedLeads);
+        }
+    });
+});
+
+// Récupérer clients
 app.get('/api/admin/clients', authenticateAdmin, (req, res) => {
     db.all('SELECT * FROM clients ORDER BY created_at DESC', [], (err, clients) => {
         res.json(clients || []);
     });
 });
 
+// Ajouter client
 app.post('/api/admin/clients', authenticateAdmin, validateClient, (req, res) => {
     const { prenom, email, telephone, formule, sous_domaine, notes } = req.body;
     const date = new Date().toISOString().split('T')[0];
@@ -356,9 +416,10 @@ app.delete('/api/admin/clients/:id', authenticateAdmin, (req, res) => {
     });
 });
 
-app.get('/api/admin/leads', authenticateAdmin, (req, res) => {
-    db.all('SELECT * FROM leads ORDER BY date DESC', [], (err, leads) => {
-        res.json(leads || []);
+app.put('/api/admin/leads/:id/traite', authenticateAdmin, (req, res) => {
+    db.run('UPDATE leads SET traite = 1 WHERE id = ?', [req.params.id], (err) => {
+        if (err) res.status(500).json({ error: err.message });
+        else res.json({ success: true });
     });
 });
 
@@ -406,13 +467,6 @@ app.post('/api/admin/change-password', authenticateAdmin, async (req, res) => {
                 res.json({ success: true });
             }
         });
-    });
-});
-
-app.put('/api/admin/leads/:id/traite', authenticateAdmin, (req, res) => {
-    db.run('UPDATE leads SET traite = 1 WHERE id = ?', [req.params.id], (err) => {
-        if (err) res.status(500).json({ error: err.message });
-        else res.json({ success: true });
     });
 });
 

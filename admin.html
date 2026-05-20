@@ -7,251 +7,127 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-
-        :root {
-            --bg-primary: #1a2a1a;
-            --bg-secondary: #2a3a2a;
-            --bg-card: #2a3a2a;
-            --bg-input: #1a2a1a;
-            --text-primary: #f5f0e1;
-            --text-secondary: #d4c9b3;
-            --text-muted: #b8ab8a;
-            --border-color: #4a6c4a;
-            --accent: #8FBC8F;
-            --success: #8FBC8F;
-            --danger: #e07a5f;
-            --warning: #e9c46a;
-            --radius: 0.75rem;
-            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
-        }
-
-        [data-theme="light"] {
-            --bg-primary: #f5f0e1;
-            --bg-secondary: #e8e0cd;
-            --bg-card: #ffffff;
-            --bg-input: #ffffff;
-            --text-primary: #2a3a2a;
-            --text-secondary: #4a5c4a;
-            --text-muted: #6b7c6b;
-            --border-color: #d4c9b3;
-            --accent: #4A7C4A;
-            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-        }
-
-        body {
-            font-family: 'Inter', sans-serif;
-            background: var(--bg-primary);
-            color: var(--text-primary);
-            transition: all 0.3s ease;
-            min-height: 100vh;
-        }
-
         .login-container {
             display: flex;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
-            background: linear-gradient(135deg, #4A7C4A, #8FBC8F);
             padding: 1.5rem;
         }
         .login-card {
-            background: var(--bg-card);
+            background: var(--glass-bg);
+            backdrop-filter: blur(var(--blur-amount));
             padding: 2rem;
-            border-radius: 1.5rem;
+            border-radius: var(--radius-xl);
             width: 100%;
             max-width: 400px;
-            box-shadow: var(--shadow);
+            border: 1px solid var(--glass-border);
         }
         .login-card h2 { text-align: center; margin-bottom: 1.5rem; }
         .login-card input {
             width: 100%;
             padding: 0.75rem;
             margin: 0.5rem 0;
-            background: var(--bg-input);
-            border: 1px solid var(--border-color);
-            border-radius: 0.5rem;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-md);
             color: var(--text-primary);
         }
         .login-card button {
             width: 100%;
             padding: 0.75rem;
-            background: var(--accent);
-            color: white;
+            background: var(--gradient-accent);
+            color: #2C3E50;
             border: none;
-            border-radius: 0.5rem;
+            border-radius: var(--radius-md);
             font-weight: 600;
             cursor: pointer;
             margin-top: 1rem;
         }
         .error-msg { color: var(--danger); font-size: 0.8rem; text-align: center; margin-top: 0.5rem; }
-
         .dashboard { display: none; }
         .header {
-            background: var(--bg-secondary);
+            background: var(--glass-bg);
+            backdrop-filter: blur(var(--blur-amount));
             padding: 1rem 2rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
             gap: 1rem;
-            border-bottom: 3px solid var(--accent);
+            border-bottom: 1px solid var(--glass-border);
         }
-        .theme-btn, .logout-btn {
-            padding: 0.5rem 1rem;
-            border-radius: 0.5rem;
-            cursor: pointer;
-            border: none;
-        }
-        .theme-btn { background: var(--bg-input); border: 1px solid var(--border-color); }
-        .logout-btn { background: var(--danger); color: white; }
         .container { max-width: 1400px; margin: 0 auto; padding: 2rem; }
-
         .stats-row {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            gap: 1rem;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1.5rem;
             margin-bottom: 2rem;
         }
         .stat-card {
-            background: var(--bg-card);
-            padding: 1rem;
-            border-radius: var(--radius);
-            border-left: 4px solid var(--accent);
-            box-shadow: var(--shadow);
+            background: var(--glass-bg);
+            backdrop-filter: blur(var(--blur-amount));
+            padding: 1.2rem;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--glass-border);
+            transition: var(--transition);
+            position: relative;
         }
-        .stat-number { font-size: 1.5rem; font-weight: 700; color: var(--accent); }
-        .stat-label { font-size: 0.7rem; color: var(--text-muted); margin-top: 0.25rem; }
-
-        .chart-container {
-            background: var(--bg-card);
-            padding: 1rem;
-            border-radius: var(--radius);
-            margin-bottom: 2rem;
-        }
-        canvas { max-height: 250px; width: 100%; }
-
-        .tabs {
-            display: flex;
-            gap: 0.5rem;
-            margin-bottom: 1.5rem;
-            flex-wrap: wrap;
-            border-bottom: 1px solid var(--border-color);
-            padding-bottom: 0.75rem;
-        }
-        .tab {
-            padding: 0.5rem 1.2rem;
-            background: transparent;
-            border: none;
-            border-radius: 0.5rem;
-            cursor: pointer;
-            color: var(--text-secondary);
-            font-weight: 500;
-        }
-        .tab.active { background: var(--accent); color: white; }
-
-        .table-container {
-            background: var(--bg-card);
-            border-radius: var(--radius);
-            overflow-x: auto;
-        }
-        table { width: 100%; border-collapse: collapse; }
-        th, td { padding: 0.75rem 1rem; text-align: left; border-bottom: 1px solid var(--border-color); }
-        th { background: var(--bg-secondary); font-weight: 600; }
-
-        .status-badge {
-            display: inline-block;
-            padding: 0.2rem 0.6rem;
+        .stat-card:hover { transform: translateY(-3px); border-color: var(--color-accent); }
+        .stat-number { font-size: 2rem; font-weight: 700; color: var(--color-accent); }
+        .stat-label { font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem; }
+        .badge-notification {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #E8B4B8;
+            color: #2C3E50;
+            font-size: 0.7rem;
+            font-weight: bold;
+            padding: 0.2rem 0.5rem;
             border-radius: 20px;
-            font-size: 0.7rem;
-            font-weight: 600;
-        }
-        .status-actif { background: var(--success); color: white; }
-        .status-suspendu { background: var(--danger); color: white; }
-        .badge-new { background: var(--success); color: white; padding: 0.2rem 0.5rem; border-radius: 20px; font-size: 0.7rem; }
-        .badge-treated { background: var(--text-muted); color: white; padding: 0.2rem 0.5rem; border-radius: 20px; font-size: 0.7rem; }
-
-        .btn {
-            padding: 0.3rem 0.7rem;
-            border: none;
-            border-radius: 0.4rem;
-            cursor: pointer;
-            font-size: 0.7rem;
-            margin: 0.1rem;
-        }
-        .btn-primary { background: var(--accent); color: white; }
-        .btn-danger { background: var(--danger); color: white; }
-        .btn-success { background: var(--success); color: white; }
-        .btn-warning { background: var(--warning); color: white; }
-
-        .form-card {
-            background: var(--bg-card);
-            padding: 1.5rem;
-            border-radius: var(--radius);
-            max-width: 500px;
-        }
-        .form-card input, .form-card select, .form-card textarea {
-            width: 100%;
-            padding: 0.6rem;
-            margin: 0.5rem 0;
-            background: var(--bg-input);
-            border: 1px solid var(--border-color);
-            border-radius: 0.5rem;
-            color: var(--text-primary);
-        }
-        .search-input {
-            padding: 0.6rem;
-            background: var(--bg-input);
-            border: 1px solid var(--border-color);
-            border-radius: 0.5rem;
-            width: 100%;
-            max-width: 300px;
-            margin-bottom: 1rem;
-        }
-        .modal {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0,0,0,0.7);
-            justify-content: center;
-            align-items: center;
-            z-index: 1000;
-        }
-        .modal-content {
-            background: var(--bg-card);
-            padding: 1.5rem;
-            border-radius: 1rem;
-            width: 90%;
-            max-width: 400px;
+            min-width: 22px;
+            text-align: center;
+            animation: pulse 1s ease-in-out infinite;
         }
         .flex { display: flex; gap: 0.5rem; flex-wrap: wrap; }
         .text-center { text-align: center; }
         .text-muted { color: var(--text-muted); }
-        .mb-2 { margin-bottom: 0.5rem; }
-        .mt-3 { margin-top: 0.75rem; }
-        .lead-detail { 
-            background: var(--bg-input); 
-            border-radius: 0.5rem; 
-            padding: 0.5rem; 
-            margin: 0.5rem 0;
-            font-size: 0.8rem;
-        }
-        .lead-detail strong { color: var(--accent); }
-
-        @media (max-width: 768px) {
-            .container { padding: 1rem; }
-            th, td { padding: 0.5rem; font-size: 0.7rem; }
-            .stats-row { grid-template-columns: repeat(2, 1fr); }
-        }
+        .tabs { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; flex-wrap: wrap; border-bottom: 1px solid var(--glass-border); padding-bottom: 0.75rem; }
+        .tab { padding: 0.6rem 1.2rem; background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: var(--radius-md); cursor: pointer; color: var(--text-secondary); font-weight: 500; transition: var(--transition); }
+        .tab:hover { background: var(--color-accent); color: #2C3E50; transform: translateY(-2px); }
+        .tab.active { background: var(--gradient-accent); color: #2C3E50; }
+        .table-container { background: var(--glass-bg); backdrop-filter: blur(var(--blur-amount)); border-radius: var(--radius-lg); overflow-x: auto; border: 1px solid var(--glass-border); }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 1rem; text-align: left; border-bottom: 1px solid var(--glass-border); }
+        th { background: var(--glass-bg); font-weight: 600; color: var(--color-accent); }
+        .status-badge { display: inline-block; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.7rem; font-weight: 600; }
+        .status-actif { background: #A3B8A6; color: #2C3E50; }
+        .status-suspendu { background: #E8B4B8; color: #2C3E50; }
+        .badge-new { background: var(--color-accent); color: #2C3E50; padding: 0.2rem 0.5rem; border-radius: 20px; font-size: 0.7rem; }
+        .badge-treated { background: var(--text-muted); color: #2C3E50; padding: 0.2rem 0.5rem; border-radius: 20px; font-size: 0.7rem; }
+        .btn { padding: 0.3rem 0.8rem; border: none; border-radius: var(--radius-md); cursor: pointer; font-size: 0.75rem; transition: var(--transition); }
+        .btn-primary { background: var(--gradient-accent); color: #2C3E50; }
+        .btn-danger { background: #E8B4B8; color: #2C3E50; }
+        .btn-success { background: #A3B8A6; color: #2C3E50; }
+        .btn-warning { background: var(--color-accent); color: #2C3E50; }
+        .btn:hover { transform: translateY(-2px); filter: brightness(1.05); }
+        .form-card { background: var(--glass-bg); backdrop-filter: blur(var(--blur-amount)); padding: 1.5rem; border-radius: var(--radius-lg); border: 1px solid var(--glass-border); max-width: 500px; }
+        .form-card input, .form-card select, .form-card textarea { width: 100%; padding: 0.6rem; margin: 0.5rem 0; background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: var(--radius-md); color: var(--text-primary); }
+        .search-input { padding: 0.6rem; background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: var(--radius-md); width: 100%; max-width: 300px; margin-bottom: 1rem; color: var(--text-primary); }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(8px); justify-content: center; align-items: center; z-index: 1000; }
+        .modal-content { background: var(--glass-bg); backdrop-filter: blur(var(--blur-amount)); padding: 1.5rem; border-radius: var(--radius-lg); width: 90%; max-width: 400px; border: 1px solid var(--glass-border); }
+        .lead-detail { background: var(--glass-bg-light); border-radius: var(--radius-md); padding: 0.5rem; margin: 0.5rem 0; font-size: 0.8rem; border-left: 3px solid var(--color-accent); }
+        .btn-back { display: inline-flex; align-items: center; gap: 0.6rem; margin: 2rem auto; padding: 0.8rem 1.8rem; background: var(--glass-bg); backdrop-filter: blur(var(--blur-amount)); border: 1px solid var(--glass-border); border-radius: 50px; color: var(--text-primary); text-decoration: none; font-weight: 600; font-size: 0.95rem; transition: var(--transition); cursor: pointer; width: fit-content; }
+        .btn-back:hover { background: var(--gradient-accent); color: #2C3E50; transform: translateX(-5px); border-color: var(--color-accent); }
+        .chart-container { background: var(--glass-bg); backdrop-filter: blur(var(--blur-amount)); padding: 1.5rem; border-radius: var(--radius-lg); border: 1px solid var(--glass-border); margin-bottom: 2rem; }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
     </style>
 </head>
 <body>
 
-<!-- Login -->
 <div id="loginPage" class="login-container">
     <div class="login-card">
         <h2><i class="fas fa-shield-alt"></i> Administration</h2>
@@ -259,19 +135,15 @@
         <input type="password" id="loginPassword" placeholder="Mot de passe">
         <button onclick="login()">Se connecter</button>
         <div id="loginError" class="error-msg"></div>
-        <div class="text-center text-muted" style="margin-top: 1rem; font-size: 0.7rem;">
-            🔑 Identifiants: <strong>admin / admin123</strong>
-        </div>
+        <div class="text-center text-muted" style="margin-top: 1rem; font-size: 0.7rem;">🔑 Identifiants: <strong>admin / admin123</strong></div>
     </div>
 </div>
 
-<!-- Dashboard -->
 <div id="dashboard" class="dashboard">
     <div class="header">
         <h2><i class="fas fa-chart-line"></i> MonSiteDeVie - Administration</h2>
         <div class="flex">
-            <button class="theme-btn" onclick="toggleTheme()"><i class="fas fa-moon"></i> Thème</button>
-            <button class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Déconnexion</button>
+            <button class="logout-btn" onclick="logout()" style="background: var(--color-accent); color: #2C3E50; border: none; padding: 0.5rem 1rem; border-radius: 0.5rem; cursor: pointer;">Déconnexion</button>
         </div>
     </div>
 
@@ -281,10 +153,12 @@
             <div class="stat-card"><div class="stat-number" id="statVisitsToday">0</div><div class="stat-label">Aujourd'hui</div></div>
             <div class="stat-card"><div class="stat-number" id="statVisitsWeek">0</div><div class="stat-label">Cette semaine</div></div>
             <div class="stat-card"><div class="stat-number" id="statVisitsMonth">0</div><div class="stat-label">Ce mois</div></div>
-            <div class="stat-card"><div class="stat-number" id="statLeadsToday">0</div><div class="stat-label">Leads aujourd'hui</div></div>
-            <div class="stat-card"><div class="stat-number" id="statLeadsTotal">0</div><div class="stat-label">Leads total</div></div>
+            <div class="stat-card" id="leadsStatCard">
+                <div class="stat-number" id="statLeadsTotal">0</div>
+                <div class="stat-label">Leads total</div>
+                <span id="leadsBadge" class="badge-notification" style="display: none;">0</span>
+            </div>
             <div class="stat-card"><div class="stat-number" id="statClientsActifs">0</div><div class="stat-label">Clients actifs</div></div>
-            <div class="stat-card"><div class="stat-number" id="statLeadsNonTraites">0</div><div class="stat-label">Leads non traités</div></div>
         </div>
 
         <div class="chart-container">
@@ -294,7 +168,7 @@
         <div class="tabs">
             <button class="tab active" onclick="showTab('clients')">👥 Clients</button>
             <button class="tab" onclick="showTab('add')">➕ Ajouter client</button>
-            <button class="tab" onclick="showTab('leads')">📩 Leads</button>
+            <button class="tab" onclick="showTab('leads')">📩 Leads <span id="leadsTabBadge" class="badge-notification" style="display: none;">0</span></button>
             <button class="tab" onclick="showTab('logs')">📋 Logs</button>
             <button class="tab" onclick="showTab('password')">🔐 Mot de passe</button>
         </div>
@@ -302,10 +176,8 @@
         <div id="tabClients">
             <input type="text" id="searchInput" class="search-input" placeholder="🔍 Rechercher..." onkeyup="loadClients()">
             <div class="table-container">
-                <table>
-                    <thead><tr><th>Prénom</th><th>Email</th><th>Formule</th><th>Statut</th><th>Date création</th><th>Actions</th></tr></thead>
-                    <tbody id="clientsTableBody"><tr><td colspan="6" class="text-center">Chargement...</td></tr></tbody>
-                </table>
+                <table><thead><tr><th>Prénom</th><th>Email</th><th>Formule</th><th>Statut</th><th>Date création</th><th>Actions</th></tr></thead>
+                <tbody id="clientsTableBody"><tr><td colspan="6" class="text-center">Chargement...</td></tr></tbody></table>
             </div>
         </div>
 
@@ -322,57 +194,48 @@
                 </select>
                 <input type="text" id="newSousDomaine" placeholder="Sous-domaine">
                 <textarea id="newNotes" rows="2" placeholder="Notes..."></textarea>
-                <button class="btn btn-success" style="width:100%;" onclick="addClient()">✅ Créer le client</button>
+                <button class="btn btn-success" style="width:100%; margin-top:0.5rem;" onclick="addClient()">✅ Créer le client</button>
             </div>
         </div>
 
-        <!-- Leads Tab - Version détaillée -->
         <div id="tabLeads" style="display: none;">
             <div style="margin-bottom: 1rem;">
-                <button class="tab" style="background: var(--accent); color: white;" onclick="filterLeads('all')">📋 Tous</button>
-                <button class="tab" onclick="filterLeads('new')">🆕 Non traités</button>
-                <button class="tab" onclick="filterLeads('treated')">✅ Traités</button>
+                <button class="btn btn-primary" onclick="filterLeads('all')">📋 Tous</button>
+                <button class="btn btn-warning" onclick="filterLeads('new')">🆕 Non traités</button>
+                <button class="btn btn-success" onclick="filterLeads('treated')">✅ Traités</button>
             </div>
             <div id="leadsList"></div>
         </div>
 
         <div id="tabLogs" style="display: none;">
-            <div id="logsList" style="background: var(--bg-card); border-radius: var(--radius); padding: 1rem; max-height: 400px; overflow-y: auto;"></div>
+            <div id="logsList" style="background: var(--glass-bg); border-radius: var(--radius-lg); padding: 1rem; max-height: 400px; overflow-y: auto;"></div>
         </div>
 
         <div id="tabPassword" style="display: none;">
             <div class="form-card">
                 <h3>🔐 Changer le mot de passe admin</h3>
-                <div style="margin-bottom: 1rem;">
-                    <label>Mot de passe actuel *</label>
-                    <input type="password" id="currentPassword" placeholder="Votre mot de passe actuel">
-                </div>
-                <div style="margin-bottom: 1rem;">
-                    <label>Nouveau mot de passe *</label>
-                    <input type="password" id="newPassword" placeholder="Minimum 6 caractères">
-                </div>
-                <div style="margin-bottom: 1rem;">
-                    <label>Confirmer le nouveau mot de passe *</label>
-                    <input type="password" id="confirmPassword" placeholder="Retapez le nouveau mot de passe">
-                </div>
-                <button class="btn btn-success" onclick="changeAdminPassword()" style="width:100%;">✅ Changer le mot de passe</button>
+                <input type="password" id="currentPassword" placeholder="Mot de passe actuel">
+                <input type="password" id="newPassword" placeholder="Nouveau mot de passe (min 6 caractères)">
+                <input type="password" id="confirmPassword" placeholder="Confirmer">
+                <button class="btn btn-success" style="width:100%;" onclick="changeAdminPassword()">✅ Changer</button>
                 <div id="passwordMessage" class="text-muted" style="margin-top:1rem; font-size:0.8rem; text-align:center;"></div>
             </div>
         </div>
     </div>
 </div>
 
-<div id="suspendModal" class="modal">
+<div id="suspendModal" class="modal" style="display: none;">
     <div class="modal-content">
         <h3>⚠️ Suspendre le client</h3>
         <p class="text-muted" style="font-size:0.8rem;">Le site sera immédiatement désactivé.</p>
         <input type="text" id="suspendReason" placeholder="Raison">
-        <div class="flex mt-3">
-            <button class="btn btn-danger" onclick="confirmSuspend()">Oui, suspendre</button>
-            <button class="btn btn-primary" onclick="closeModal()">Annuler</button>
-        </div>
+        <div class="flex mt-3"><button class="btn btn-danger" onclick="confirmSuspend()">Oui, suspendre</button><button class="btn btn-primary" onclick="closeModal()">Annuler</button></div>
     </div>
 </div>
+
+<button class="theme-toggle" id="themeToggleAdmin" style="position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 1000;">
+    <i class="fas fa-moon"></i> <span id="themeTextAdmin">Mode sombre</span>
+</button>
 
 <script>
     let currentSuspendId = null;
@@ -380,18 +243,50 @@
     let adminToken = null;
     let allLeads = [];
     let currentLeadFilter = 'all';
+    let nonTraitesCount = 0;
+
+    function initAdminTheme() {
+        const saved = localStorage.getItem('theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', saved);
+        const btn = document.getElementById('themeToggleAdmin');
+        if (btn) {
+            const icon = btn.querySelector('i');
+            const text = btn.querySelector('span');
+            if (saved === 'light') { if (icon) icon.className = 'fas fa-sun'; if (text) text.innerText = 'Mode clair'; }
+            else { if (icon) icon.className = 'fas fa-moon'; if (text) text.innerText = 'Mode sombre'; }
+        }
+    }
+
+    function toggleTheme() {
+        const html = document.documentElement;
+        const current = html.getAttribute('data-theme');
+        const newTheme = current === 'light' ? 'dark' : 'light';
+        html.setAttribute('data-theme', newTheme);
+        localStorage.setItem('theme', newTheme);
+        const btn = document.getElementById('themeToggleAdmin');
+        if (btn) {
+            const icon = btn.querySelector('i');
+            const text = btn.querySelector('span');
+            if (newTheme === 'light') { if (icon) icon.className = 'fas fa-sun'; if (text) text.innerText = 'Mode clair'; }
+            else { if (icon) icon.className = 'fas fa-moon'; if (text) text.innerText = 'Mode sombre'; }
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const themeBtn = document.getElementById('themeToggleAdmin');
+        if (themeBtn) themeBtn.addEventListener('click', toggleTheme);
+        initAdminTheme();
+    });
 
     async function login() {
         const username = document.getElementById('loginUsername').value;
         const password = document.getElementById('loginPassword').value;
-        
         try {
             const res = await fetch('/api/admin/login', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ username, password })
             });
-            
             if (res.ok) {
                 const data = await res.json();
                 adminToken = data.token;
@@ -410,10 +305,7 @@
     }
 
     function getHeaders() {
-        return {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${sessionStorage.getItem('admin_token')}`
-        };
+        return { 'Content-Type': 'application/json', 'Authorization': `Bearer ${sessionStorage.getItem('admin_token')}` };
     }
 
     function logout() {
@@ -425,11 +317,22 @@
 
     function checkAuth() {
         if (sessionStorage.getItem('admin_logged') === 'true' && sessionStorage.getItem('admin_token')) {
-            adminToken = sessionStorage.getItem('admin_token');
             document.getElementById('loginPage').style.display = 'none';
             document.getElementById('dashboard').style.display = 'block';
             loadAllData();
             startRefresh();
+        }
+    }
+
+    function updateBadges(count) {
+        const leadsBadge = document.getElementById('leadsBadge');
+        const leadsTabBadge = document.getElementById('leadsTabBadge');
+        if (count > 0) {
+            if (leadsBadge) { leadsBadge.style.display = 'inline-flex'; leadsBadge.textContent = count; }
+            if (leadsTabBadge) { leadsTabBadge.style.display = 'inline-flex'; leadsTabBadge.textContent = count; }
+        } else {
+            if (leadsBadge) leadsBadge.style.display = 'none';
+            if (leadsTabBadge) leadsTabBadge.style.display = 'none';
         }
     }
 
@@ -449,13 +352,10 @@
         document.getElementById('statVisitsToday').innerText = stats.visits?.today || 0;
         document.getElementById('statVisitsWeek').innerText = stats.visits?.week || 0;
         document.getElementById('statVisitsMonth').innerText = stats.visits?.month || 0;
-        document.getElementById('statLeadsToday').innerText = stats.leads?.today || 0;
         document.getElementById('statLeadsTotal').innerText = stats.leads?.total || 0;
         document.getElementById('statClientsActifs').innerText = stats.clientsActifs || 0;
-        
-        // Calculer leads non traités
-        const nonTraites = allLeads.filter(l => !l.traite).length;
-        document.getElementById('statLeadsNonTraites').innerText = nonTraites;
+        nonTraitesCount = stats.leads?.nonTraites || 0;
+        updateBadges(nonTraitesCount);
     }
 
     async function loadClients() {
@@ -465,22 +365,15 @@
         const searchTerm = document.getElementById('searchInput')?.value.toLowerCase() || '';
         const filtered = clients.filter(c => (c.prenom || '').toLowerCase().includes(searchTerm) || (c.email || '').toLowerCase().includes(searchTerm));
         const tbody = document.getElementById('clientsTableBody');
-        if (filtered.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="6" class="text-center">Aucun client</td></tr>';
-            return;
-        }
+        if (filtered.length === 0) { tbody.innerHTML = '<tr><td colspan="6" class="text-center">Aucun client</td></tr>'; return; }
         tbody.innerHTML = filtered.map(client => `
-            <tr>
-                <td><strong>${escapeHtml(client.prenom)}</strong><br><small class="text-muted">${client.sous_domaine || ''}</small></td>
-                <td>${escapeHtml(client.email)}</td>
-                <td>${getFormuleName(client.formule)}</td>
-                <td><span class="status-badge status-${client.statut}">${client.statut === 'actif' ? '✅ Actif' : '⛔ Suspendu'}</span></td>
-                <td>${client.date_creation || '-'}</td>
-                <td>
-                    ${client.statut === 'actif' ? `<button class="btn btn-warning" onclick="openSuspendModal(${client.id})"><i class="fas fa-pause"></i> Suspendre</button>` : `<button class="btn btn-success" onclick="activateClient(${client.id})"><i class="fas fa-play"></i> Réactiver</button>`}
-                    <button class="btn btn-danger" onclick="deleteClient(${client.id})"><i class="fas fa-trash"></i> Supprimer</button>
-                  </td>
-              </tr>
+            <tr><td><strong>${escapeHtml(client.prenom)}</strong><br><small class="text-muted">${client.sous_domaine || ''}</small></td>
+            <td>${escapeHtml(client.email)}</td>
+            <td>${getFormuleName(client.formule)}</td>
+            <td><span class="status-badge status-${client.statut}">${client.statut === 'actif' ? '✅ Actif' : '⛔ Suspendu'}</span></td>
+            <td>${client.date_creation || '-'}</td>
+            <td>${client.statut === 'actif' ? `<button class="btn btn-warning" onclick="openSuspendModal(${client.id})"><i class="fas fa-pause"></i> Suspendre</button>` : `<button class="btn btn-success" onclick="activateClient(${client.id})"><i class="fas fa-play"></i> Réactiver</button>`}
+            <button class="btn btn-danger" onclick="deleteClient(${client.id})"><i class="fas fa-trash"></i> Supprimer</button></td></tr>
         `).join('');
     }
 
@@ -495,105 +388,43 @@
         let filtered = allLeads;
         if (currentLeadFilter === 'new') filtered = allLeads.filter(l => !l.traite);
         if (currentLeadFilter === 'treated') filtered = allLeads.filter(l => l.traite);
-        
         const container = document.getElementById('leadsList');
-        if (!filtered.length) { 
-            container.innerHTML = '<div class="text-center" style="padding:2rem;">Aucun lead</div>'; 
-            return; 
-        }
-        
+        if (!filtered.length) { container.innerHTML = '<div class="text-center" style="padding:2rem;">Aucun lead</div>'; return; }
         container.innerHTML = filtered.map(lead => `
-            <div style="background:var(--bg-card); padding:1rem; margin-bottom:1rem; border-radius:0.5rem; ${!lead.traite ? 'border-left: 4px solid var(--success);' : 'opacity:0.7;'}">
-                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; margin-bottom:0.5rem;">
-                    <div>
-                        <strong style="font-size:1.1rem;">${escapeHtml(lead.prenom)} ${escapeHtml(lead.nom)}</strong>
-                        ${!lead.traite ? '<span class="badge-new" style="margin-left:0.5rem;">🆕 NOUVEAU</span>' : '<span class="badge-treated">✅ TRAITÉ</span>'}
-                    </div>
-                    <small class="text-muted">${new Date(lead.date).toLocaleString()}</small>
-                </div>
-                
-                <div class="lead-detail">
-                    <strong><i class="fas fa-tag"></i> Service demandé :</strong> ${escapeHtml(lead.service || lead.type)}
-                </div>
-                
-                <div class="lead-detail">
-                    <strong><i class="fab fa-whatsapp"></i> WhatsApp :</strong> <a href="https://wa.me/${lead.whatsapp.replace(/\s/g, '')}" target="_blank" style="color: var(--accent);">${escapeHtml(lead.whatsapp)}</a>
-                </div>
-                
-                <div class="lead-detail">
-                    <strong><i class="fas fa-comment"></i> Contact préféré :</strong> ${getContactMethodIcon(lead.contact_method)} ${lead.contact_method}
-                </div>
-                
-                ${lead.message ? `
-                <div class="lead-detail">
-                    <strong><i class="fas fa-envelope"></i> Message :</strong><br>
-                    <em style="margin-left:0.5rem;">"${escapeHtml(lead.message)}"</em>
-                </div>
-                ` : ''}
-                
-                <div class="lead-detail">
-                    <strong><i class="fas fa-ip"></i> IP :</strong> ${lead.ip || 'Non enregistrée'}
-                </div>
-                
-                ${!lead.traite ? `
-                <div style="display:flex; gap:0.5rem; margin-top:0.8rem;">
-                    <button class="btn btn-success" onclick="markLeadAsTreated(${lead.id})">
-                        <i class="fas fa-check"></i> Marquer comme traité
-                    </button>
-                    <button class="btn btn-primary" onclick="convertLeadToClient(${lead.id})">
-                        <i class="fas fa-user-plus"></i> Convertir en client
-                    </button>
-                </div>
-                ` : ''}
+            <div style="background:var(--glass-bg); padding:1rem; margin-bottom:1rem; border-radius:var(--radius-lg); ${!lead.traite ? 'border-left: 4px solid var(--color-accent);' : 'opacity:0.7;'}">
+                <div style="display:flex; justify-content:space-between; flex-wrap:wrap;"><div><strong>${escapeHtml(lead.prenom)} ${escapeHtml(lead.nom)}</strong> ${!lead.traite ? '<span class="badge-new">🆕 NOUVEAU</span>' : '<span class="badge-treated">✅ TRAITÉ</span>'}</div><small>${new Date(lead.date).toLocaleString()}</small></div>
+                <div class="lead-detail"><strong><i class="fas fa-tag"></i> Formule :</strong> ${getFormuleName(lead.formule)}</div>
+                <div class="lead-detail"><strong><i class="fas fa-comment"></i> Contact :</strong> ${lead.contact_method} - ${escapeHtml(lead.contact_value)}</div>
+                ${lead.message ? `<div class="lead-detail"><strong><i class="fas fa-envelope"></i> Message :</strong><br><em>"${escapeHtml(lead.message)}"</em></div>` : ''}
+                ${!lead.traite ? `<div style="margin-top:0.8rem;"><button class="btn btn-success" onclick="markLeadAsTreated(${lead.id})">✅ Marquer traité</button>
+                <button class="btn btn-primary" onclick="convertLeadToClient(${lead.id})">🔄 Convertir en client</button></div>` : ''}
             </div>
         `).join('');
     }
 
-    function getContactMethodIcon(method) {
-        switch(method) {
-            case 'whatsapp': return '<i class="fab fa-whatsapp" style="color:#25D366;"></i>';
-            case 'email': return '<i class="fas fa-envelope" style="color:var(--accent);"></i>';
-            case 'telephone': return '<i class="fas fa-phone" style="color:var(--accent);"></i>';
-            default: return '<i class="fas fa-comment"></i>';
-        }
+    function filterLeads(filter) {
+        currentLeadFilter = filter;
+        renderLeads();
+        document.querySelectorAll('#tabLeads .btn').forEach(btn => btn.style.opacity = '0.7');
+        event.target.style.opacity = '1';
     }
 
     async function markLeadAsTreated(id) {
         await fetch(`/api/admin/leads/${id}/traite`, { method: 'PUT', headers: getHeaders() });
-        await loadLeads();
-        await loadStats();
+        await loadLeads(); await loadStats();
         alert('✅ Lead marqué comme traité');
     }
 
     async function convertLeadToClient(id) {
         const lead = allLeads.find(l => l.id === id);
         if (!lead) return;
-        
-        // Pré-remplir le formulaire d'ajout client
         document.getElementById('newPrenom').value = lead.prenom;
         document.getElementById('newEmail').value = `${lead.prenom.toLowerCase()}.${lead.nom.toLowerCase()}@email.com`;
-        document.getElementById('newTelephone').value = lead.whatsapp;
-        document.getElementById('newNotes').value = `Converti depuis un lead du ${new Date(lead.date).toLocaleString()}\nMessage original: ${lead.message || 'Aucun'}`;
-        
-        // Changer d'onglet
+        document.getElementById('newTelephone').value = lead.contact_value;
+        document.getElementById('newNotes').value = `Converti depuis un lead du ${new Date(lead.date).toLocaleString()}\nMessage: ${lead.message || 'Aucun'}\nContact: ${lead.contact_method} - ${lead.contact_value}`;
         showTab('add');
-        
-        // Optionnel: marquer le lead comme traité
         await markLeadAsTreated(id);
-        
-        alert('📋 Formulaire pré-rempli avec les informations du lead. Complétez et cliquez sur "Créer le client".');
-    }
-
-    function filterLeads(filter) {
-        currentLeadFilter = filter;
-        renderLeads();
-        // Mettre à jour le style des boutons
-        document.querySelectorAll('#tabLeads .tab').forEach(btn => {
-            btn.style.background = 'var(--bg-input)';
-            btn.style.color = 'var(--text-secondary)';
-        });
-        event.target.style.background = 'var(--accent)';
-        event.target.style.color = 'white';
+        alert('📋 Formulaire pré-rempli. Complétez et cliquez sur "Créer le client".');
     }
 
     async function loadLogs() {
@@ -602,7 +433,7 @@
         const logs = await res.json();
         const container = document.getElementById('logsList');
         if (!logs.length) { container.innerHTML = '<div class="text-center">Aucun log</div>'; return; }
-        container.innerHTML = logs.map(log => `<div style="padding:0.5rem; border-bottom:1px solid var(--border-color); font-size:0.7rem;">[${new Date(log.created_at).toLocaleString()}] ${escapeHtml(log.action)} - ${escapeHtml(log.details)}</div>`).join('');
+        container.innerHTML = logs.map(log => `<div style="padding:0.5rem; border-bottom:1px solid var(--glass-border);">[${new Date(log.created_at).toLocaleString()}] ${escapeHtml(log.action)} - ${escapeHtml(log.details)}</div>`).join('');
     }
 
     async function loadChart() {
@@ -615,7 +446,7 @@
         const ctx = document.getElementById('visitsChart').getContext('2d');
         visitsChart = new Chart(ctx, {
             type: 'line',
-            data: { labels, datasets: [{ label: 'Visites', data: values, borderColor: '#8FBC8F', backgroundColor: 'rgba(143,188,143,0.1)', fill: true, tension: 0.3 }] },
+            data: { labels, datasets: [{ label: 'Visites', data: values, borderColor: '#E8B4B8', backgroundColor: 'rgba(232,180,184,0.1)', fill: true, tension: 0.3 }] },
             options: { responsive: true, maintainAspectRatio: true }
         });
     }
@@ -624,34 +455,14 @@
         const prenom = document.getElementById('newPrenom').value.trim();
         const email = document.getElementById('newEmail').value.trim();
         if (!prenom || !email) { alert('❌ Prénom et email requis'); return; }
-        
-        const data = {
-            prenom, email,
-            telephone: document.getElementById('newTelephone').value,
-            formule: document.getElementById('newFormule').value,
-            sous_domaine: document.getElementById('newSousDomaine').value,
-            notes: document.getElementById('newNotes').value
-        };
-        
-        const res = await fetch('/api/admin/clients', {
-            method: 'POST',
-            headers: getHeaders(),
-            body: JSON.stringify(data)
-        });
-        
+        const data = { prenom, email, telephone: document.getElementById('newTelephone').value, formule: document.getElementById('newFormule').value, sous_domaine: document.getElementById('newSousDomaine').value, notes: document.getElementById('newNotes').value };
+        const res = await fetch('/api/admin/clients', { method: 'POST', headers: getHeaders(), body: JSON.stringify(data) });
         if (res.ok) {
             alert('✅ Client créé !');
-            document.getElementById('newPrenom').value = '';
-            document.getElementById('newEmail').value = '';
-            document.getElementById('newTelephone').value = '';
-            document.getElementById('newSousDomaine').value = '';
-            document.getElementById('newNotes').value = '';
-            loadClients();
-            showTab('clients');
-        } else {
-            const error = await res.json();
-            alert('❌ Erreur: ' + (error.error || 'Erreur inconnue'));
-        }
+            document.getElementById('newPrenom').value = ''; document.getElementById('newEmail').value = ''; document.getElementById('newTelephone').value = '';
+            document.getElementById('newSousDomaine').value = ''; document.getElementById('newNotes').value = '';
+            loadClients(); showTab('clients');
+        } else alert('❌ Erreur');
     }
 
     async function changeAdminPassword() {
@@ -659,101 +470,23 @@
         const newPwd = document.getElementById('newPassword').value;
         const confirmPwd = document.getElementById('confirmPassword').value;
         const msgDiv = document.getElementById('passwordMessage');
-        
-        msgDiv.innerHTML = '';
-        
-        if (!currentPwd || !newPwd || !confirmPwd) {
-            msgDiv.innerHTML = '❌ Tous les champs sont requis';
-            msgDiv.style.color = 'var(--danger)';
-            return;
-        }
-        
-        if (newPwd !== confirmPwd) {
-            msgDiv.innerHTML = '❌ Les nouveaux mots de passe ne correspondent pas';
-            msgDiv.style.color = 'var(--danger)';
-            return;
-        }
-        
-        if (newPwd.length < 6) {
-            msgDiv.innerHTML = '❌ Le mot de passe doit contenir au moins 6 caractères';
-            msgDiv.style.color = 'var(--danger)';
-            return;
-        }
-        
+        if (!currentPwd || !newPwd || !confirmPwd) { msgDiv.innerHTML = '❌ Tous les champs sont requis'; msgDiv.style.color = 'var(--danger)'; return; }
+        if (newPwd !== confirmPwd) { msgDiv.innerHTML = '❌ Les mots de passe ne correspondent pas'; msgDiv.style.color = 'var(--danger)'; return; }
+        if (newPwd.length < 6) { msgDiv.innerHTML = '❌ Minimum 6 caractères'; msgDiv.style.color = 'var(--danger)'; return; }
         try {
-            const res = await fetch('/api/admin/change-password', {
-                method: 'POST',
-                headers: getHeaders(),
-                body: JSON.stringify({ currentPassword: currentPwd, newPassword: newPwd })
-            });
-            
-            const data = await res.json();
-            
-            if (res.ok) {
-                msgDiv.innerHTML = '✅ Mot de passe changé avec succès !';
-                msgDiv.style.color = 'var(--success)';
-                document.getElementById('currentPassword').value = '';
-                document.getElementById('newPassword').value = '';
-                document.getElementById('confirmPassword').value = '';
-                
-                setTimeout(() => {
-                    alert('🔐 Veuillez vous reconnecter avec votre nouveau mot de passe.');
-                    logout();
-                }, 2000);
-            } else {
-                msgDiv.innerHTML = '❌ ' + (data.error || 'Erreur lors du changement');
-                msgDiv.style.color = 'var(--danger)';
-            }
-        } catch(e) {
-            msgDiv.innerHTML = '❌ Erreur réseau, veuillez réessayer';
-            msgDiv.style.color = 'var(--danger)';
-        }
+            const res = await fetch('/api/admin/change-password', { method: 'POST', headers: getHeaders(), body: JSON.stringify({ currentPassword: currentPwd, newPassword: newPwd }) });
+            if (res.ok) { msgDiv.innerHTML = '✅ Mot de passe changé !'; msgDiv.style.color = 'var(--success)'; setTimeout(() => { alert('🔐 Reconnectez-vous'); logout(); }, 2000); }
+            else msgDiv.innerHTML = '❌ Erreur';
+        } catch(e) { msgDiv.innerHTML = '❌ Erreur réseau'; }
     }
 
     function openSuspendModal(id) { currentSuspendId = id; document.getElementById('suspendModal').style.display = 'flex'; }
     function closeModal() { document.getElementById('suspendModal').style.display = 'none'; currentSuspendId = null; }
-
-    async function confirmSuspend() {
-        if (!currentSuspendId) return;
-        await fetch(`/api/admin/clients/${currentSuspendId}/status`, {
-            method: 'PUT',
-            headers: getHeaders(),
-            body: JSON.stringify({ statut: 'suspendu' })
-        });
-        alert('⚠️ Client suspendu');
-        loadClients();
-        closeModal();
-    }
-
-    async function activateClient(id) {
-        await fetch(`/api/admin/clients/${id}/status`, {
-            method: 'PUT',
-            headers: getHeaders(),
-            body: JSON.stringify({ statut: 'actif' })
-        });
-        alert('✅ Client réactivé');
-        loadClients();
-    }
-
-    async function deleteClient(id) {
-        if (!confirm('Supprimer définitivement ?')) return;
-        await fetch(`/api/admin/clients/${id}`, { method: 'DELETE', headers: getHeaders() });
-        alert('🗑 Client supprimé');
-        loadClients();
-    }
-
-    function getFormuleName(code) { 
-        const f = { 'decouverte': '🥉 Découverte', 'evolution': '🥈 Évolution', 'premium': '👑 Premium' }; 
-        return f[code] || code; 
-    }
-    
-    function escapeHtml(text) {
-        if (!text) return '';
-        const div = document.createElement('div');
-        div.textContent = text;
-        return div.innerHTML;
-    }
-
+    async function confirmSuspend() { if (!currentSuspendId) return; await fetch(`/api/admin/clients/${currentSuspendId}/status`, { method: 'PUT', headers: getHeaders(), body: JSON.stringify({ statut: 'suspendu' }) }); alert('⚠️ Client suspendu'); loadClients(); closeModal(); }
+    async function activateClient(id) { await fetch(`/api/admin/clients/${id}/status`, { method: 'PUT', headers: getHeaders(), body: JSON.stringify({ statut: 'actif' }) }); alert('✅ Client réactivé'); loadClients(); }
+    async function deleteClient(id) { if (!confirm('Supprimer définitivement ?')) return; await fetch(`/api/admin/clients/${id}`, { method: 'DELETE', headers: getHeaders() }); alert('🗑 Client supprimé'); loadClients(); }
+    function getFormuleName(code) { const f = { 'decouverte': '🥉 Découverte', 'evolution': '🥈 Évolution', 'premium': '👑 Premium' }; return f[code] || code; }
+    function escapeHtml(text) { if (!text) return ''; const div = document.createElement('div'); div.textContent = text; return div.innerHTML; }
     function showTab(tabName) {
         document.getElementById('tabClients').style.display = tabName === 'clients' ? 'block' : 'none';
         document.getElementById('tabAdd').style.display = tabName === 'add' ? 'block' : 'none';
@@ -763,31 +496,12 @@
         document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
         if (event && event.target) event.target.classList.add('active');
     }
+    function startRefresh() { setInterval(() => { if (sessionStorage.getItem('admin_logged') === 'true') { loadStats(); loadLeads(); } }, 30000); }
 
-    function toggleTheme() {
-        const html = document.documentElement;
-        const current = html.getAttribute('data-theme');
-        const newTheme = current === 'light' ? 'dark' : 'light';
-        html.setAttribute('data-theme', newTheme);
-        localStorage.setItem('theme', newTheme);
-    }
-
-    function startRefresh() { 
-        setInterval(() => { 
-            if (sessionStorage.getItem('admin_logged') === 'true') {
-                loadStats();
-                loadLeads();
-            }
-        }, 30000); 
-    }
-
-    const savedTheme = localStorage.getItem('theme') || 'dark';
-    document.documentElement.setAttribute('data-theme', savedTheme);
     checkAuth();
-
     window.login = login; window.logout = logout; window.addClient = addClient; window.openSuspendModal = openSuspendModal;
     window.closeModal = closeModal; window.confirmSuspend = confirmSuspend; window.activateClient = activateClient;
-    window.deleteClient = deleteClient; window.showTab = showTab; window.toggleTheme = toggleTheme; window.loadClients = loadClients;
+    window.deleteClient = deleteClient; window.showTab = showTab; window.loadClients = loadClients;
     window.changeAdminPassword = changeAdminPassword; window.markLeadAsTreated = markLeadAsTreated;
     window.convertLeadToClient = convertLeadToClient; window.filterLeads = filterLeads;
 </script>
