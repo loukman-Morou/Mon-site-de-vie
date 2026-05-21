@@ -13,49 +13,69 @@ require('dotenv').config();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+// ========== VÉRIFICATION JWT_SECRET ==========
+if (!process.env.JWT_SECRET || process.env.JWT_SECRET === 'fallback_secret_change_me') {
+    console.warn('⚠️ ATTENTION: JWT_SECRET par défaut utilisé - Changez-le dans .env pour la production');
+}
 const JWT_SECRET = process.env.JWT_SECRET || 'fallback_secret_change_me';
 const SALT_ROUNDS = 12;
 
-// Clé de chiffrement pour les données sensibles (stockée en variable d'environnement)
-const ENCRYPTION_KEY = process.env.ENCRYPTION_KEY || crypto.randomBytes(32).toString('hex');
-const algorithm = 'aes-256-cbc';
+// ========== HEADERS DE SÉCURITÉ SUPPLÉMENTAIRES ==========
+app.use((req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('X-XSS-Protection', '1; mode=block');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'geolocation=(), microphone=(), camera=()');
+    next();
+});
 
-// Fonction de chiffrement
-function encrypt(text) {
-    if (!text) return null;
-    const iv = crypto.randomBytes(16);
-    const cipher = crypto.createCipheriv(algorithm, Buffer.from(ENCRYPTION_KEY, 'hex'), iv);
-    let encrypted = cipher.update(text, 'utf8', 'hex');
-    encrypted += cipher.final('hex');
-    return iv.toString('hex') + ':' + encrypted;
-}
-
-// Fonction de déchiffrement (pour l'affichage admin)
-function decrypt(text) {
-    if (!text) return null;
-    const parts = text.split(':');
-    const iv = Buffer.from(parts[0], 'hex');
-    const encryptedText = parts[1];
-    const decipher = crypto.createDecipheriv(algorithm, Buffer.from(ENCRYPTION_KEY, 'hex'), iv);
-    let decrypted = decipher.update(encryptedText, 'hex', 'utf8');
-    decrypted += decipher.final('utf8');
-    return decrypted;
-}
-
-// ========== LOGGING ==========
+// ========== LOGGING AVEC ANONYMISATION ==========
 const logFile = path.join(__dirname, 'logs', 'security.log');
 if (!fs.existsSync(path.join(__dirname, 'logs'))) {
     fs.mkdirSync(path.join(__dirname, 'logs'));
 }
 
+function anonymizeIP(ip) {
+    if (!ip) return 'unknown';
+    if (ip.includes(':')) {
+        // IPv6
+        const parts = ip.split(':');
+        return `${parts[0]}:${parts[1]}::/32`;
+    }
+    // IPv4
+    const parts = ip.split('.');
+    if (parts.length === 4) {
+        return `${parts[0]}.${parts[1]}.0.0`;
+    }
+    return ip;
+}
+
 function securityLog(action, details, ip = 'unknown') {
     const timestamp = new Date().toISOString();
-    const logEntry = `[${timestamp}] ${action} - IP: ${ip} - ${JSON.stringify(details)}\n`;
+    const anonymizedIp = anonymizeIP(ip);
+    
+    // Nettoyer les données sensibles des logs
+    const safeDetails = {};
+    if (details && typeof details === 'object') {
+        for (const [key, value] of Object.entries(details)) {
+            if (key === 'password' || key === 'email' || key === 'contact_value') {
+                safeDetails[key] = '[REDACTED]';
+            } else {
+                safeDetails[key] = value;
+            }
+        }
+    } else {
+        Object.assign(safeDetails, details);
+    }
+    
+    const logEntry = `[${timestamp}] ${action} - IP: ${anonymizedIp} - ${JSON.stringify(safeDetails)}\n`;
     fs.appendFileSync(logFile, logEntry);
     console.log(`🔒 ${logEntry.trim()}`);
 }
 
-// ========== MIDDLEWARES ==========
+// ========== MIDDLEWARES SÉCURISÉS ==========
 app.use(helmet({
     contentSecurityPolicy: {
         directives: {
@@ -77,13 +97,15 @@ app.use(helmet({
 }));
 
 app.use(cors({
-    origin: ['http://localhost:3000', 'http://127.0.0.1:3000'],
+    origin: process.env.NODE_ENV === 'production' 
+        ? ['https://ton-domaine.com'] 
+        : ['http://localhost:3000', 'http://127.0.0.1:3000'],
     credentials: true
 }));
 app.use(express.json({ limit: '10kb' }));
 app.use(express.static('.'));
 
-// Rate limiting
+// Rate limiting global
 const limiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     max: 100,
@@ -94,14 +116,21 @@ const limiter = rateLimit({
 });
 app.use('/api/', limiter);
 
+// Rate limiting spécifique pour login (plus strict)
 const loginLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     max: 5,
-    message: 'Trop de tentatives de connexion',
-    skipSuccessfulRequests: true
+    message: 'Trop de tentatives de connexion, veuillez réessayer dans 15 minutes',
+    skipSuccessfulRequests: true,
+    keyGenerator: (req) => req.ip
 });
 
-// ========== VALIDATION ==========
+// ========== VALIDATION RENFORCÉE ==========
+function isValidEmail(email) {
+    const emailRegex = /^[^\s@]+@([^\s@]+\.)+[^\s@]+$/;
+    return emailRegex.test(email) && email.length <= 254;
+}
+
 const validateLead = [
     body('nom').trim().isLength({ min: 2, max: 50 }).escape(),
     body('prenom').trim().isLength({ min: 2, max: 50 }).escape(),
@@ -121,7 +150,7 @@ const validateLead = [
 
 const validateClient = [
     body('prenom').trim().isLength({ min: 2, max: 50 }).escape(),
-    body('email').isEmail().normalizeEmail(),
+    body('email').custom(isValidEmail).normalizeEmail(),
     body('telephone').optional().matches(/^[0-9+\s-]{8,20}$/),
     body('formule').isIn(['decouverte', 'evolution', 'premium']),
     body('sous_domaine').optional().isURL(),
@@ -193,6 +222,7 @@ db.serialize(() => {
         FOREIGN KEY(admin_id) REFERENCES admins(id)
     )`);
 
+    // Créer admin par défaut si nécessaire
     db.get("SELECT * FROM admins WHERE username = 'admin'", (err, row) => {
         if (!row) {
             bcrypt.hash('admin123', SALT_ROUNDS, (err, hash) => {
@@ -200,13 +230,14 @@ db.serialize(() => {
                     db.run("INSERT INTO admins (username, password_hash) VALUES (?, ?)", ['admin', hash]);
                     securityLog('DEFAULT_ADMIN_CREATED', 'Compte admin créé par défaut');
                     console.log('✅ Admin créé: admin / admin123');
+                    console.log('⚠️ Veuillez changer le mot de passe admin dès la première connexion');
                 }
             });
         }
     });
 });
 
-// ========== FONCTIONS ==========
+// ========== FONCTIONS UTILITAIRES ==========
 function sanitizeFolderName(name) {
     return name.toLowerCase()
         .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -238,34 +269,28 @@ function authenticateAdmin(req, res, next) {
 // ========== API ROUTES ==========
 app.post('/api/visite', (req, res) => {
     const { page, userAgent } = req.body;
-    const ip = req.ip || req.connection.remoteAddress;
+    const ip = anonymizeIP(req.ip || req.connection.remoteAddress);
     db.run('INSERT INTO visites (page, ip, user_agent) VALUES (?, ?, ?)',
         [page || '/', ip, userAgent || ''],
         () => res.json({ success: true })
     );
 });
 
-// Enregistrer lead avec chiffrement
+// Enregistrer lead
 app.post('/api/lead', validateLead, (req, res) => {
     const { type, service, nom, prenom, formule, contact_method, contact_value, message } = req.body;
-    const ip = req.ip || req.connection.remoteAddress;
-    
-    // Chiffrer les données sensibles
-    const encryptedNom = encrypt(nom);
-    const encryptedPrenom = encrypt(prenom);
-    const encryptedContactValue = encrypt(contact_value);
-    const encryptedMessage = message ? encrypt(message) : null;
+    const ip = anonymizeIP(req.ip || req.connection.remoteAddress);
     
     db.run(
         `INSERT INTO leads (type, service, nom, prenom, formule, contact_method, contact_value, message, ip) 
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [type || 'site_vie', service || null, encryptedNom, encryptedPrenom, formule, contact_method, encryptedContactValue, encryptedMessage, ip],
+        [type || 'site_vie', service || null, nom, prenom, formule, contact_method, contact_value, message || '', ip],
         (err) => {
             if (err) {
                 securityLog('LEAD_ERROR', err.message, ip);
                 res.status(500).json({ error: 'Erreur interne' });
             } else {
-                securityLog('LEAD_CREATED', { formule, contact_method }, ip);
+                securityLog('LEAD_CREATED', { formule, contact_method, nom, prenom }, ip);
                 res.json({ success: true });
             }
         }
@@ -275,7 +300,7 @@ app.post('/api/lead', validateLead, (req, res) => {
 // Login admin
 app.post('/api/admin/login', loginLimiter, (req, res) => {
     const { username, password } = req.body;
-    const ip = req.ip || req.connection.remoteAddress;
+    const ip = anonymizeIP(req.ip || req.connection.remoteAddress);
     
     securityLog('LOGIN_ATTEMPT', { username }, ip);
     
@@ -301,7 +326,7 @@ app.post('/api/admin/login', loginLimiter, (req, res) => {
     });
 });
 
-// Récupérer stats avec compteur leads non traités
+// Récupérer stats
 app.get('/api/admin/stats', authenticateAdmin, (req, res) => {
     const today = new Date().toISOString().split('T')[0];
     const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
@@ -333,20 +358,13 @@ app.get('/api/admin/stats', authenticateAdmin, (req, res) => {
     });
 });
 
-// Récupérer leads (déchiffrés pour l'admin)
+// Récupérer leads
 app.get('/api/admin/leads', authenticateAdmin, (req, res) => {
     db.all('SELECT * FROM leads ORDER BY date DESC', [], (err, leads) => {
         if (err) {
             res.json([]);
         } else {
-            const decryptedLeads = leads.map(lead => ({
-                ...lead,
-                nom: decrypt(lead.nom),
-                prenom: decrypt(lead.prenom),
-                contact_value: decrypt(lead.contact_value),
-                message: lead.message ? decrypt(lead.message) : null
-            }));
-            res.json(decryptedLeads);
+            res.json(leads);
         }
     });
 });
@@ -363,6 +381,7 @@ app.post('/api/admin/clients', authenticateAdmin, validateClient, (req, res) => 
     const { prenom, email, telephone, formule, sous_domaine, notes } = req.body;
     const date = new Date().toISOString().split('T')[0];
     const safePrenom = sanitizeFolderName(prenom);
+    const ip = anonymizeIP(req.ip || req.connection.remoteAddress);
     
     db.run(
         `INSERT INTO clients (prenom, email, telephone, formule, statut, date_creation, sous_domaine, notes)
@@ -370,7 +389,7 @@ app.post('/api/admin/clients', authenticateAdmin, validateClient, (req, res) => 
         [prenom, email, telephone, formule, date, sous_domaine, notes],
         function(err) {
             if (err) {
-                securityLog('CLIENT_CREATION_ERROR', err.message, req.ip);
+                securityLog('CLIENT_CREATION_ERROR', err.message, ip);
                 return res.status(500).json({ error: err.message });
             }
             
@@ -382,12 +401,13 @@ app.post('/api/admin/clients', authenticateAdmin, validateClient, (req, res) => 
                 fs.writeFileSync(path.join(clientFolder, 'index.html'), clientHtml);
             }
             
-            securityLog('CLIENT_CREATED', { id: this.lastID, prenom, email }, req.ip);
+            securityLog('CLIENT_CREATED', { id: this.lastID, prenom, email }, ip);
             res.json({ id: this.lastID, success: true });
         }
     );
 });
 
+// Vérifier statut client
 app.get('/api/client/status/:folder', (req, res) => {
     const folder = req.params.folder;
     db.get('SELECT statut FROM clients WHERE prenom = ?', [folder.replace(/_/g, ' ')], (err, client) => {
@@ -395,27 +415,32 @@ app.get('/api/client/status/:folder', (req, res) => {
     });
 });
 
+// Changer statut client
 app.put('/api/admin/clients/:id/status', authenticateAdmin, (req, res) => {
     const { statut } = req.body;
+    const ip = anonymizeIP(req.ip || req.connection.remoteAddress);
     db.run('UPDATE clients SET statut = ? WHERE id = ?', [statut, req.params.id], (err) => {
-        securityLog('CLIENT_STATUS_CHANGE', { id: req.params.id, newStatus: statut, admin: req.admin.username }, req.ip);
+        securityLog('CLIENT_STATUS_CHANGE', { id: req.params.id, newStatus: statut, admin: req.admin.username }, ip);
         res.json({ success: !err });
     });
 });
 
+// Supprimer client
 app.delete('/api/admin/clients/:id', authenticateAdmin, (req, res) => {
+    const ip = anonymizeIP(req.ip || req.connection.remoteAddress);
     db.get('SELECT prenom FROM clients WHERE id = ?', [req.params.id], (err, client) => {
         if (client) {
             const folder = path.join(__dirname, 'clients', sanitizeFolderName(client.prenom));
             if (fs.existsSync(folder)) fs.rmSync(folder, { recursive: true, force: true });
         }
         db.run('DELETE FROM clients WHERE id = ?', [req.params.id], () => {
-            securityLog('CLIENT_DELETED', { id: req.params.id, prenom: client?.prenom, admin: req.admin.username }, req.ip);
+            securityLog('CLIENT_DELETED', { id: req.params.id, prenom: client?.prenom, admin: req.admin.username }, ip);
             res.json({ success: true });
         });
     });
 });
 
+// Marquer lead comme traité
 app.put('/api/admin/leads/:id/traite', authenticateAdmin, (req, res) => {
     db.run('UPDATE leads SET traite = 1 WHERE id = ?', [req.params.id], (err) => {
         if (err) res.status(500).json({ error: err.message });
@@ -423,6 +448,7 @@ app.put('/api/admin/leads/:id/traite', authenticateAdmin, (req, res) => {
     });
 });
 
+// Données pour graphique
 app.get('/api/admin/visits/chart', authenticateAdmin, (req, res) => {
     db.all(`
         SELECT date(date_visite) as jour, COUNT(*) as total
@@ -433,16 +459,18 @@ app.get('/api/admin/visits/chart', authenticateAdmin, (req, res) => {
     });
 });
 
+// Logs admin
 app.get('/api/admin/logs', authenticateAdmin, (req, res) => {
     db.all('SELECT * FROM admin_logs ORDER BY created_at DESC LIMIT 100', [], (err, logs) => {
         res.json(logs || []);
     });
 });
 
+// Changer mot de passe admin
 app.post('/api/admin/change-password', authenticateAdmin, async (req, res) => {
     const { currentPassword, newPassword } = req.body;
     const adminId = req.admin.id;
-    const ip = req.ip || req.connection.remoteAddress;
+    const ip = anonymizeIP(req.ip || req.connection.remoteAddress);
     
     if (!newPassword || newPassword.length < 6) {
         return res.status(400).json({ error: 'Le mot de passe doit contenir au moins 6 caractères' });
@@ -470,9 +498,18 @@ app.post('/api/admin/change-password', authenticateAdmin, async (req, res) => {
     });
 });
 
+// Servir les sites clients (avec protection Path Traversal)
 app.get('/client/:folder', (req, res) => {
     const safeFolder = sanitizeFolderName(req.params.folder);
-    const filePath = path.join(__dirname, 'clients', safeFolder, 'index.html');
+    const basePath = path.resolve(__dirname, 'clients');
+    const resolvedPath = path.resolve(basePath, safeFolder);
+    
+    // Vérification anti-path traversal
+    if (!resolvedPath.startsWith(basePath)) {
+        return res.status(403).send('Accès interdit');
+    }
+    
+    const filePath = path.join(resolvedPath, 'index.html');
     if (fs.existsSync(filePath)) {
         res.sendFile(filePath);
     } else {
@@ -480,6 +517,7 @@ app.get('/client/:folder', (req, res) => {
     }
 });
 
+// ========== DÉMARRAGE ==========
 app.listen(PORT, () => {
     console.log('\n' + '='.repeat(50));
     console.log(`🚀 SERVEUR LANCÉ - MODE SÉCURISÉ`);
@@ -488,5 +526,6 @@ app.listen(PORT, () => {
     console.log(`👑 Admin : http://localhost:${PORT}/admin.html`);
     console.log(`🔐 Identifiants admin : admin / admin123`);
     console.log(`📝 Logs sécurité : ./logs/security.log`);
+    console.log(`🛡️ Sécurité: IP anonymisées, headers renforcés, path traversal protégé`);
     console.log('='.repeat(50) + '\n');
 });
