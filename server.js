@@ -34,17 +34,15 @@ app.use((req, res, next) => {
 // ========== LOGGING AVEC ANONYMISATION ==========
 const logFile = path.join(__dirname, 'logs', 'security.log');
 if (!fs.existsSync(path.join(__dirname, 'logs'))) {
-    fs.mkdirSync(path.join(__dirname, 'logs'));
+    fs.mkdirSync(path.join(__dirname, 'logs'), { recursive: true });
 }
 
 function anonymizeIP(ip) {
     if (!ip) return 'unknown';
     if (ip.includes(':')) {
-        // IPv6
         const parts = ip.split(':');
         return `${parts[0]}:${parts[1]}::/32`;
     }
-    // IPv4
     const parts = ip.split('.');
     if (parts.length === 4) {
         return `${parts[0]}.${parts[1]}.0.0`;
@@ -56,7 +54,6 @@ function securityLog(action, details, ip = 'unknown') {
     const timestamp = new Date().toISOString();
     const anonymizedIp = anonymizeIP(ip);
     
-    // Nettoyer les données sensibles des logs
     const safeDetails = {};
     if (details && typeof details === 'object') {
         for (const [key, value] of Object.entries(details)) {
@@ -96,14 +93,34 @@ app.use(helmet({
     }
 }));
 
+// CORS pour Render
 app.use(cors({
     origin: process.env.NODE_ENV === 'production' 
-        ? ['https://ton-domaine.com'] 
+        ? ['https://*.onrender.com', 'http://localhost:3000'] 
         : ['http://localhost:3000', 'http://127.0.0.1:3000'],
     credentials: true
 }));
+
 app.use(express.json({ limit: '10kb' }));
 app.use(express.static('.'));
+
+// ========== ROUTES POUR RENDER ==========
+// Servir les pages principales
+app.get('/', (req, res) => {
+    res.sendFile(path.join(__dirname, 'index.html'));
+});
+
+app.get('/admin', (req, res) => {
+    res.sendFile(path.join(__dirname, 'admin.html'));
+});
+
+app.get('/portfolio', (req, res) => {
+    res.sendFile(path.join(__dirname, 'portfolio.html'));
+});
+
+app.get('/siteweb', (req, res) => {
+    res.sendFile(path.join(__dirname, 'siteweb.html'));
+});
 
 // Rate limiting global
 const limiter = rateLimit({
@@ -116,7 +133,6 @@ const limiter = rateLimit({
 });
 app.use('/api/', limiter);
 
-// Rate limiting spécifique pour login (plus strict)
 const loginLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     max: 5,
@@ -222,7 +238,6 @@ db.serialize(() => {
         FOREIGN KEY(admin_id) REFERENCES admins(id)
     )`);
 
-    // Créer admin par défaut si nécessaire
     db.get("SELECT * FROM admins WHERE username = 'admin'", (err, row) => {
         if (!row) {
             bcrypt.hash('admin123', SALT_ROUNDS, (err, hash) => {
@@ -276,7 +291,6 @@ app.post('/api/visite', (req, res) => {
     );
 });
 
-// Enregistrer lead
 app.post('/api/lead', validateLead, (req, res) => {
     const { type, service, nom, prenom, formule, contact_method, contact_value, message } = req.body;
     const ip = anonymizeIP(req.ip || req.connection.remoteAddress);
@@ -297,7 +311,6 @@ app.post('/api/lead', validateLead, (req, res) => {
     );
 });
 
-// Login admin
 app.post('/api/admin/login', loginLimiter, (req, res) => {
     const { username, password } = req.body;
     const ip = anonymizeIP(req.ip || req.connection.remoteAddress);
@@ -326,7 +339,6 @@ app.post('/api/admin/login', loginLimiter, (req, res) => {
     });
 });
 
-// Récupérer stats
 app.get('/api/admin/stats', authenticateAdmin, (req, res) => {
     const today = new Date().toISOString().split('T')[0];
     const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
@@ -358,7 +370,6 @@ app.get('/api/admin/stats', authenticateAdmin, (req, res) => {
     });
 });
 
-// Récupérer leads
 app.get('/api/admin/leads', authenticateAdmin, (req, res) => {
     db.all('SELECT * FROM leads ORDER BY date DESC', [], (err, leads) => {
         if (err) {
@@ -369,14 +380,12 @@ app.get('/api/admin/leads', authenticateAdmin, (req, res) => {
     });
 });
 
-// Récupérer clients
 app.get('/api/admin/clients', authenticateAdmin, (req, res) => {
     db.all('SELECT * FROM clients ORDER BY created_at DESC', [], (err, clients) => {
         res.json(clients || []);
     });
 });
 
-// Ajouter client
 app.post('/api/admin/clients', authenticateAdmin, validateClient, (req, res) => {
     const { prenom, email, telephone, formule, sous_domaine, notes } = req.body;
     const date = new Date().toISOString().split('T')[0];
@@ -407,7 +416,6 @@ app.post('/api/admin/clients', authenticateAdmin, validateClient, (req, res) => 
     );
 });
 
-// Vérifier statut client
 app.get('/api/client/status/:folder', (req, res) => {
     const folder = req.params.folder;
     db.get('SELECT statut FROM clients WHERE prenom = ?', [folder.replace(/_/g, ' ')], (err, client) => {
@@ -415,7 +423,6 @@ app.get('/api/client/status/:folder', (req, res) => {
     });
 });
 
-// Changer statut client
 app.put('/api/admin/clients/:id/status', authenticateAdmin, (req, res) => {
     const { statut } = req.body;
     const ip = anonymizeIP(req.ip || req.connection.remoteAddress);
@@ -425,7 +432,6 @@ app.put('/api/admin/clients/:id/status', authenticateAdmin, (req, res) => {
     });
 });
 
-// Supprimer client
 app.delete('/api/admin/clients/:id', authenticateAdmin, (req, res) => {
     const ip = anonymizeIP(req.ip || req.connection.remoteAddress);
     db.get('SELECT prenom FROM clients WHERE id = ?', [req.params.id], (err, client) => {
@@ -440,7 +446,6 @@ app.delete('/api/admin/clients/:id', authenticateAdmin, (req, res) => {
     });
 });
 
-// Marquer lead comme traité
 app.put('/api/admin/leads/:id/traite', authenticateAdmin, (req, res) => {
     db.run('UPDATE leads SET traite = 1 WHERE id = ?', [req.params.id], (err) => {
         if (err) res.status(500).json({ error: err.message });
@@ -448,7 +453,6 @@ app.put('/api/admin/leads/:id/traite', authenticateAdmin, (req, res) => {
     });
 });
 
-// Données pour graphique
 app.get('/api/admin/visits/chart', authenticateAdmin, (req, res) => {
     db.all(`
         SELECT date(date_visite) as jour, COUNT(*) as total
@@ -459,14 +463,12 @@ app.get('/api/admin/visits/chart', authenticateAdmin, (req, res) => {
     });
 });
 
-// Logs admin
 app.get('/api/admin/logs', authenticateAdmin, (req, res) => {
     db.all('SELECT * FROM admin_logs ORDER BY created_at DESC LIMIT 100', [], (err, logs) => {
         res.json(logs || []);
     });
 });
 
-// Changer mot de passe admin
 app.post('/api/admin/change-password', authenticateAdmin, async (req, res) => {
     const { currentPassword, newPassword } = req.body;
     const adminId = req.admin.id;
@@ -498,13 +500,11 @@ app.post('/api/admin/change-password', authenticateAdmin, async (req, res) => {
     });
 });
 
-// Servir les sites clients (avec protection Path Traversal)
 app.get('/client/:folder', (req, res) => {
     const safeFolder = sanitizeFolderName(req.params.folder);
     const basePath = path.resolve(__dirname, 'clients');
     const resolvedPath = path.resolve(basePath, safeFolder);
     
-    // Vérification anti-path traversal
     if (!resolvedPath.startsWith(basePath)) {
         return res.status(403).send('Accès interdit');
     }
@@ -517,13 +517,25 @@ app.get('/client/:folder', (req, res) => {
     }
 });
 
+// ========== GESTION DES ERREURS (pour Render) ==========
+app.use((req, res) => {
+    res.status(404).send('Page non trouvée');
+});
+
+app.use((err, req, res, next) => {
+    console.error('Erreur serveur:', err);
+    res.status(500).send('Erreur interne du serveur');
+});
+
 // ========== DÉMARRAGE ==========
 app.listen(PORT, () => {
     console.log('\n' + '='.repeat(50));
     console.log(`🚀 SERVEUR LANCÉ - MODE SÉCURISÉ`);
     console.log('='.repeat(50));
-    console.log(`📁 Site vitrine : http://localhost:${PORT}/index.html`);
-    console.log(`👑 Admin : http://localhost:${PORT}/admin.html`);
+    console.log(`📁 Site vitrine : http://localhost:${PORT}/`);
+    console.log(`👑 Admin : http://localhost:${PORT}/admin`);
+    console.log(`📂 Portfolio : http://localhost:${PORT}/portfolio`);
+    console.log(`🌐 Site Web : http://localhost:${PORT}/siteweb`);
     console.log(`🔐 Identifiants admin : admin / admin123`);
     console.log(`📝 Logs sécurité : ./logs/security.log`);
     console.log(`🛡️ Sécurité: IP anonymisées, headers renforcés, path traversal protégé`);
